@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "코어로그"
+version = "1.0.0"
+id = "artifacts/corelog"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24062
+
+[services.development]
+run = "pnpm --filter @workspace/corelog run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/corelog", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/corelog/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24062"
+BASE_PATH = "/"

@@ -3,13 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CoreLog - Pilates Instructor Management API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: members
+    description: Member/client management
+  - name: sessions
+    description: Schedule and session management
+  - name: sequences
+    description: Class sequence/lesson plan management
+  - name: soap-notes
+    description: SOAP rehabilitation notes
+  - name: body-assessments
+    description: Body posture and assessment records
+  - name: pay-settings
+    description: Pay rate configuration
+  - name: dashboard
+    description: Dashboard and summary endpoints
 paths:
   /healthz:
     get:
@@ -24,6 +38,651 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Members
+  /members:
+    get:
+      operationId: listMembers
+      tags: [members]
+      summary: List all members
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Member"
+    post:
+      operationId: createMember
+      tags: [members]
+      summary: Create a new member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+
+  /members/{id}:
+    get:
+      operationId: getMember
+      tags: [members]
+      summary: Get a member by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Member details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateMember
+      tags: [members]
+      summary: Update a member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberUpdate"
+      responses:
+        "200":
+          description: Updated member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteMember
+      tags: [members]
+      summary: Delete a member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /members/{id}/session-summary:
+    get:
+      operationId: getMemberSessionSummary
+      tags: [members]
+      summary: Get session summary for a member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberSessionSummary"
+
+  # Sessions
+  /sessions:
+    get:
+      operationId: listSessions
+      tags: [sessions]
+      summary: List sessions
+      parameters:
+        - name: startDate
+          in: query
+          schema:
+            type: string
+        - name: endDate
+          in: query
+          schema:
+            type: string
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+    post:
+      operationId: createSession
+      tags: [sessions]
+      summary: Create a session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+
+  /sessions/{id}:
+    get:
+      operationId: getSession
+      tags: [sessions]
+      summary: Get a session by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateSession
+      tags: [sessions]
+      summary: Update a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SessionUpdate"
+      responses:
+        "200":
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+    delete:
+      operationId: deleteSession
+      tags: [sessions]
+      summary: Delete a session
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /sessions/copy-week:
+    post:
+      operationId: copyWeekSessions
+      tags: [sessions]
+      summary: Copy a week's sessions to the next week
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopyWeekInput"
+      responses:
+        "201":
+          description: Copied sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+
+  # Sequences
+  /sequences:
+    get:
+      operationId: listSequences
+      tags: [sequences]
+      summary: List sequences
+      parameters:
+        - name: equipment
+          in: query
+          schema:
+            type: string
+        - name: targetMuscle
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of sequences
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sequence"
+    post:
+      operationId: createSequence
+      tags: [sequences]
+      summary: Create a sequence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SequenceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sequence"
+
+  /sequences/{id}:
+    get:
+      operationId: getSequence
+      tags: [sequences]
+      summary: Get a sequence by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sequence details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sequence"
+    patch:
+      operationId: updateSequence
+      tags: [sequences]
+      summary: Update a sequence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SequenceUpdate"
+      responses:
+        "200":
+          description: Updated sequence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sequence"
+    delete:
+      operationId: deleteSequence
+      tags: [sequences]
+      summary: Delete a sequence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # SOAP Notes
+  /soap-notes:
+    get:
+      operationId: listSoapNotes
+      tags: [soap-notes]
+      summary: List SOAP notes
+      parameters:
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of SOAP notes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SoapNote"
+    post:
+      operationId: createSoapNote
+      tags: [soap-notes]
+      summary: Create a SOAP note
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SoapNoteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SoapNote"
+
+  /soap-notes/{id}:
+    get:
+      operationId: getSoapNote
+      tags: [soap-notes]
+      summary: Get a SOAP note by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: SOAP note details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SoapNote"
+    patch:
+      operationId: updateSoapNote
+      tags: [soap-notes]
+      summary: Update a SOAP note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SoapNoteUpdate"
+      responses:
+        "200":
+          description: Updated SOAP note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SoapNote"
+    delete:
+      operationId: deleteSoapNote
+      tags: [soap-notes]
+      summary: Delete a SOAP note
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Body Assessments
+  /body-assessments:
+    get:
+      operationId: listBodyAssessments
+      tags: [body-assessments]
+      summary: List body assessments
+      parameters:
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of body assessments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BodyAssessment"
+    post:
+      operationId: createBodyAssessment
+      tags: [body-assessments]
+      summary: Create a body assessment record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BodyAssessmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BodyAssessment"
+
+  /body-assessments/{id}:
+    get:
+      operationId: getBodyAssessment
+      tags: [body-assessments]
+      summary: Get a body assessment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Body assessment details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BodyAssessment"
+    patch:
+      operationId: updateBodyAssessment
+      tags: [body-assessments]
+      summary: Update a body assessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BodyAssessmentUpdate"
+      responses:
+        "200":
+          description: Updated body assessment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BodyAssessment"
+    delete:
+      operationId: deleteBodyAssessment
+      tags: [body-assessments]
+      summary: Delete a body assessment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Pay Settings
+  /pay-settings:
+    get:
+      operationId: listPaySettings
+      tags: [pay-settings]
+      summary: List pay rate settings
+      responses:
+        "200":
+          description: List of pay settings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PaySetting"
+    post:
+      operationId: createPaySetting
+      tags: [pay-settings]
+      summary: Create a pay rate setting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaySettingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaySetting"
+
+  /pay-settings/{id}:
+    patch:
+      operationId: updatePaySetting
+      tags: [pay-settings]
+      summary: Update a pay rate setting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaySettingUpdate"
+      responses:
+        "200":
+          description: Updated pay setting
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaySetting"
+    delete:
+      operationId: deletePaySetting
+      tags: [pay-settings]
+      summary: Delete a pay setting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Dashboard
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary metrics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/pay-calculator:
+    get:
+      operationId: getPayCalculation
+      tags: [dashboard]
+      summary: Calculate monthly pay
+      parameters:
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pay calculation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PayCalculation"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +693,517 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Member:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        birthdate:
+          type: ["string", "null"]
+        joinedAt:
+          type: string
+        totalSessions:
+          type: integer
+        remainingSessions:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        conditions:
+          type: array
+          items:
+            type: string
+          description: Health conditions/badges e.g. ["disc", "scoliosis"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    MemberInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        birthdate:
+          type: string
+        totalSessions:
+          type: integer
+        remainingSessions:
+          type: integer
+        notes:
+          type: string
+        conditions:
+          type: array
+          items:
+            type: string
+
+    MemberUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        birthdate:
+          type: string
+        totalSessions:
+          type: integer
+        remainingSessions:
+          type: integer
+        notes:
+          type: string
+        conditions:
+          type: array
+          items:
+            type: string
+
+    MemberSessionSummary:
+      type: object
+      required: [memberId, totalCompleted, noShowCount, cancelledCount, remainingSessions]
+      properties:
+        memberId:
+          type: integer
+        totalCompleted:
+          type: integer
+        noShowCount:
+          type: integer
+        cancelledCount:
+          type: integer
+        remainingSessions:
+          type: integer
+        recentSessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Session"
+
+    Session:
+      type: object
+      required: [id, title, startTime, endTime, type, status, createdAt]
+      properties:
+        id:
+          type: integer
+        memberId:
+          type: ["integer", "null"]
+        memberName:
+          type: ["string", "null"]
+        memberConditions:
+          type: array
+          items:
+            type: string
+        title:
+          type: string
+        type:
+          type: string
+          enum: [private, group]
+        startTime:
+          type: string
+        endTime:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, completed, noshow, cancelled]
+        isDeducted:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    SessionInput:
+      type: object
+      required: [title, type, startTime, endTime]
+      properties:
+        memberId:
+          type: ["integer", "null"]
+        title:
+          type: string
+        type:
+          type: string
+          enum: [private, group]
+        startTime:
+          type: string
+        endTime:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, completed, noshow, cancelled]
+        isDeducted:
+          type: boolean
+        notes:
+          type: string
+
+    SessionUpdate:
+      type: object
+      properties:
+        memberId:
+          type: ["integer", "null"]
+        title:
+          type: string
+        type:
+          type: string
+          enum: [private, group]
+        startTime:
+          type: string
+        endTime:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, completed, noshow, cancelled]
+        isDeducted:
+          type: boolean
+        notes:
+          type: string
+
+    CopyWeekInput:
+      type: object
+      required: [sourceWeekStart, targetWeekStart]
+      properties:
+        sourceWeekStart:
+          type: string
+          description: ISO date string for Monday of the source week
+        targetWeekStart:
+          type: string
+          description: ISO date string for Monday of the target week
+
+    Exercise:
+      type: object
+      required: [name, phase]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        phase:
+          type: string
+          enum: [warmup, main, cooldown]
+        duration:
+          type: ["integer", "null"]
+          description: Duration in seconds
+        reps:
+          type: ["integer", "null"]
+        sets:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+        order:
+          type: integer
+
+    Sequence:
+      type: object
+      required: [id, title, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        equipment:
+          type: array
+          items:
+            type: string
+          description: e.g. ["reformer", "cadillac", "barrel"]
+        targetMuscles:
+          type: array
+          items:
+            type: string
+          description: e.g. ["core", "lower-body"]
+        durationMinutes:
+          type: ["integer", "null"]
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    SequenceInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        equipment:
+          type: array
+          items:
+            type: string
+        targetMuscles:
+          type: array
+          items:
+            type: string
+        durationMinutes:
+          type: integer
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
+
+    SequenceUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        equipment:
+          type: array
+          items:
+            type: string
+        targetMuscles:
+          type: array
+          items:
+            type: string
+        durationMinutes:
+          type: integer
+        exercises:
+          type: array
+          items:
+            $ref: "#/components/schemas/Exercise"
+
+    SoapNote:
+      type: object
+      required: [id, memberId, sessionDate, createdAt]
+      properties:
+        id:
+          type: integer
+        memberId:
+          type: integer
+        memberName:
+          type: ["string", "null"]
+        sessionDate:
+          type: string
+        subjective:
+          type: ["string", "null"]
+          description: Patient's reported symptoms
+        objective:
+          type: ["string", "null"]
+          description: Observable/measurable data
+        assessment:
+          type: ["string", "null"]
+          description: Therapist's analysis
+        plan:
+          type: ["string", "null"]
+          description: Treatment plan
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    SoapNoteInput:
+      type: object
+      required: [memberId, sessionDate]
+      properties:
+        memberId:
+          type: integer
+        sessionDate:
+          type: string
+        subjective:
+          type: string
+        objective:
+          type: string
+        assessment:
+          type: string
+        plan:
+          type: string
+
+    SoapNoteUpdate:
+      type: object
+      properties:
+        sessionDate:
+          type: string
+        subjective:
+          type: string
+        objective:
+          type: string
+        assessment:
+          type: string
+        plan:
+          type: string
+
+    BodyAssessment:
+      type: object
+      required: [id, memberId, assessmentDate, createdAt]
+      properties:
+        id:
+          type: integer
+        memberId:
+          type: integer
+        memberName:
+          type: ["string", "null"]
+        assessmentDate:
+          type: string
+        beforePhotoUrl:
+          type: ["string", "null"]
+        afterPhotoUrl:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    BodyAssessmentInput:
+      type: object
+      required: [memberId, assessmentDate]
+      properties:
+        memberId:
+          type: integer
+        assessmentDate:
+          type: string
+        beforePhotoUrl:
+          type: string
+        afterPhotoUrl:
+          type: string
+        notes:
+          type: string
+
+    BodyAssessmentUpdate:
+      type: object
+      properties:
+        assessmentDate:
+          type: string
+        beforePhotoUrl:
+          type: string
+        afterPhotoUrl:
+          type: string
+        notes:
+          type: string
+
+    PaySetting:
+      type: object
+      required: [id, label, type, ratePerSession, createdAt]
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+        type:
+          type: string
+          enum: [private, group]
+        ratePerSession:
+          type: number
+        taxRate:
+          type: number
+          description: Tax rate as percentage e.g. 3.3
+        createdAt:
+          type: string
+
+    PaySettingInput:
+      type: object
+      required: [label, type, ratePerSession]
+      properties:
+        label:
+          type: string
+        type:
+          type: string
+          enum: [private, group]
+        ratePerSession:
+          type: number
+        taxRate:
+          type: number
+
+    PaySettingUpdate:
+      type: object
+      properties:
+        label:
+          type: string
+        type:
+          type: string
+          enum: [private, group]
+        ratePerSession:
+          type: number
+        taxRate:
+          type: number
+
+    DashboardSummary:
+      type: object
+      required: [totalMembers, sessionsThisMonth, completedThisMonth, noShowThisMonth, estimatedIncome, netIncome]
+      properties:
+        totalMembers:
+          type: integer
+        sessionsThisMonth:
+          type: integer
+        completedThisMonth:
+          type: integer
+        noShowThisMonth:
+          type: integer
+        estimatedIncome:
+          type: number
+        netIncome:
+          type: number
+          description: After 3.3% tax deduction
+        upcomingToday:
+          type: array
+          items:
+            $ref: "#/components/schemas/Session"
+        lowSessionMembers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Member"
+          description: Members with 3 or fewer remaining sessions
+
+    PayCalculation:
+      type: object
+      required: [year, month, privateCount, groupCount, grossIncome, taxAmount, netIncome]
+      properties:
+        year:
+          type: integer
+        month:
+          type: integer
+        privateCount:
+          type: integer
+        groupCount:
+          type: integer
+        grossIncome:
+          type: number
+        taxRate:
+          type: number
+        taxAmount:
+          type: number
+        netIncome:
+          type: number
+        breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayBreakdownItem"
+
+    PayBreakdownItem:
+      type: object
+      required: [label, type, count, ratePerSession, subtotal]
+      properties:
+        label:
+          type: string
+        type:
+          type: string
+        count:
+          type: integer
+        ratePerSession:
+          type: number
+        subtotal:
+          type: number

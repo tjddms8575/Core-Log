@@ -1,0 +1,1 @@
+- [CoreLog app](corelog-app.md) — Pilates instructor management app (코어로그); full stack with 7 route files, 6 DB tables, seeded with sample data
