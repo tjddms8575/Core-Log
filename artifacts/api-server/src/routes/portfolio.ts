@@ -9,8 +9,13 @@ import {
   sequencesTable,
 } from "@workspace/db";
 import { eq, desc, count, sql } from "drizzle-orm";
+import { requirePremium } from "../middleware/requirePremium.js";
 
 const router = Router();
+
+// Workshops and resume are premium-only features
+router.use("/portfolio/workshops", requirePremium);
+router.use("/portfolio/resume", requirePremium);
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

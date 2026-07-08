@@ -2,8 +2,12 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { sequencesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { requirePremium } from "../middleware/requirePremium.js";
 
 const router = Router();
+
+// All sequence endpoints are premium-only
+router.use("/sequences", requirePremium);
 
 function formatSequence(s: typeof sequencesTable.$inferSelect) {
   return {

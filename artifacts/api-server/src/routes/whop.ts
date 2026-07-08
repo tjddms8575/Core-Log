@@ -73,7 +73,10 @@ router.post("/whop/verify", async (req, res) => {
     });
 
     const completedPayment = (payments?.data ?? []).find(
-      (p: any) => p.status === "paid" || p.status === "succeeded"
+      (p: any) =>
+        (p.status === "paid" || p.status === "succeeded") &&
+        // Ensure the payment belongs to the expected plan
+        (!p.plan_id || p.plan_id === WHOP_PLAN_ID)
     );
 
     if (!completedPayment) {
