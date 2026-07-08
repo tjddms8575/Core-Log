@@ -7,6 +7,7 @@
  */
 import type { Exercise } from './exercise';
 import type { SequenceCategory } from './sequenceCategory';
+import type { SequenceSessionType } from './sequenceSessionType';
 
 export interface Sequence {
   id: number;
@@ -15,6 +16,8 @@ export interface Sequence {
   description?: string | null;
   /** Sequence category */
   category?: SequenceCategory;
+  /** Whether this sequence is for individual or group sessions */
+  sessionType?: SequenceSessionType;
   /** Searchable tags e.g. ["둔근", "코어"] */
   tags?: string[];
   /** Conditions that contraindicate this sequence e.g. ["허리디스크"] */

@@ -311,6 +311,11 @@ paths:
           schema:
             type: string
             enum: [classic, modern, rehab]
+        - name: sessionType
+          in: query
+          schema:
+            type: string
+            enum: [individual, group]
       responses:
         "200":
           description: List of sequences
@@ -383,6 +388,94 @@ paths:
       operationId: deleteSequence
       tags: [sequences]
       summary: Delete a sequence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Workshops
+  /portfolio/workshops:
+    get:
+      operationId: listWorkshops
+      tags: [portfolio]
+      summary: List workshops attended
+      responses:
+        "200":
+          description: List of workshops
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workshop"
+    post:
+      operationId: createWorkshop
+      tags: [portfolio]
+      summary: Create a workshop record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkshopInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workshop"
+
+  /portfolio/workshops/{id}:
+    get:
+      operationId: getWorkshop
+      tags: [portfolio]
+      summary: Get a workshop by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Workshop details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workshop"
+    patch:
+      operationId: updateWorkshop
+      tags: [portfolio]
+      summary: Update a workshop
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkshopUpdate"
+      responses:
+        "200":
+          description: Updated workshop
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workshop"
+    delete:
+      operationId: deleteWorkshop
+      tags: [portfolio]
+      summary: Delete a workshop
       parameters:
         - name: id
           in: path
@@ -921,6 +1014,86 @@ components:
         order:
           type: integer
 
+    Workshop:
+      type: object
+      required: [id, title, heldAt, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        heldAt:
+          type: string
+        location:
+          type: ["string", "null"]
+        durationHours:
+          type: ["number", "null"]
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        photoUrls:
+          type: array
+          items:
+            type: string
+        canvasData:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    WorkshopInput:
+      type: object
+      required: [title, heldAt]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        heldAt:
+          type: string
+        location:
+          type: string
+        durationHours:
+          type: number
+        status:
+          type: string
+        notes:
+          type: string
+        photoUrls:
+          type: array
+          items:
+            type: string
+        canvasData:
+          type: string
+
+    WorkshopUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        heldAt:
+          type: string
+        location:
+          type: string
+        durationHours:
+          type: number
+        status:
+          type: string
+        notes:
+          type: string
+        photoUrls:
+          type: array
+          items:
+            type: string
+        canvasData:
+          type: string
+
     Sequence:
       type: object
       required: [id, title, createdAt]
@@ -935,6 +1108,10 @@ components:
           type: string
           enum: [classic, modern, rehab]
           description: Sequence category
+        sessionType:
+          type: string
+          enum: [individual, group]
+          description: Whether this sequence is for individual or group sessions
         tags:
           type: array
           items:
@@ -977,6 +1154,9 @@ components:
         category:
           type: string
           enum: [classic, modern, rehab]
+        sessionType:
+          type: string
+          enum: [individual, group]
         tags:
           type: array
           items:
@@ -1010,6 +1190,9 @@ components:
         category:
           type: string
           enum: [classic, modern, rehab]
+        sessionType:
+          type: string
+          enum: [individual, group]
         tags:
           type: array
           items:

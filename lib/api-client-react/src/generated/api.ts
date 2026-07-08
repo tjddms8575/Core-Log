@@ -49,7 +49,10 @@ import type {
   SessionUpdate,
   SoapNote,
   SoapNoteInput,
-  SoapNoteUpdate
+  SoapNoteUpdate,
+  Workshop,
+  WorkshopInput,
+  WorkshopUpdate
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -1418,6 +1421,371 @@ export const useDeleteSequence = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteSequenceMutationOptions(options));
+    }
+
+export const getListWorkshopsUrl = () => {
+
+
+
+
+  return `/api/portfolio/workshops`
+}
+
+/**
+ * @summary List workshops attended
+ */
+export const listWorkshops = async ( options?: RequestInit): Promise<Workshop[]> => {
+
+  return customFetch<Workshop[]>(getListWorkshopsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListWorkshopsQueryKey = () => {
+    return [
+    `/api/portfolio/workshops`
+    ] as const;
+    }
+
+
+export const getListWorkshopsQueryOptions = <TData = Awaited<ReturnType<typeof listWorkshops>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listWorkshops>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListWorkshopsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listWorkshops>>> = ({ signal }) => listWorkshops({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listWorkshops>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListWorkshopsQueryResult = NonNullable<Awaited<ReturnType<typeof listWorkshops>>>
+export type ListWorkshopsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List workshops attended
+ */
+
+export function useListWorkshops<TData = Awaited<ReturnType<typeof listWorkshops>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listWorkshops>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListWorkshopsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateWorkshopUrl = () => {
+
+
+
+
+  return `/api/portfolio/workshops`
+}
+
+/**
+ * @summary Create a workshop record
+ */
+export const createWorkshop = async (workshopInput: WorkshopInput, options?: RequestInit): Promise<Workshop> => {
+
+  return customFetch<Workshop>(getCreateWorkshopUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(workshopInput)
+  }
+);}
+
+
+
+
+export const getCreateWorkshopMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkshop>>, TError,{data: BodyType<WorkshopInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createWorkshop>>, TError,{data: BodyType<WorkshopInput>}, TContext> => {
+
+const mutationKey = ['createWorkshop'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createWorkshop>>, {data: BodyType<WorkshopInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createWorkshop(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateWorkshopMutationResult = NonNullable<Awaited<ReturnType<typeof createWorkshop>>>
+    export type CreateWorkshopMutationBody = BodyType<WorkshopInput>
+    export type CreateWorkshopMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Create a workshop record
+ */
+export const useCreateWorkshop = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createWorkshop>>, TError,{data: BodyType<WorkshopInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createWorkshop>>,
+        TError,
+        {data: BodyType<WorkshopInput>},
+        TContext
+      > => {
+      return useMutation(getCreateWorkshopMutationOptions(options));
+    }
+
+export const getGetWorkshopUrl = (id: number,) => {
+
+
+
+
+  return `/api/portfolio/workshops/${id}`
+}
+
+/**
+ * @summary Get a workshop by ID
+ */
+export const getWorkshop = async (id: number, options?: RequestInit): Promise<Workshop> => {
+
+  return customFetch<Workshop>(getGetWorkshopUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetWorkshopQueryKey = (id: number,) => {
+    return [
+    `/api/portfolio/workshops/${id}`
+    ] as const;
+    }
+
+
+export const getGetWorkshopQueryOptions = <TData = Awaited<ReturnType<typeof getWorkshop>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkshop>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetWorkshopQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkshop>>> = ({ signal }) => getWorkshop(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkshop>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetWorkshopQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkshop>>>
+export type GetWorkshopQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get a workshop by ID
+ */
+
+export function useGetWorkshop<TData = Awaited<ReturnType<typeof getWorkshop>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getWorkshop>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetWorkshopQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateWorkshopUrl = (id: number,) => {
+
+
+
+
+  return `/api/portfolio/workshops/${id}`
+}
+
+/**
+ * @summary Update a workshop
+ */
+export const updateWorkshop = async (id: number,
+    workshopUpdate: WorkshopUpdate, options?: RequestInit): Promise<Workshop> => {
+
+  return customFetch<Workshop>(getUpdateWorkshopUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(workshopUpdate)
+  }
+);}
+
+
+
+
+export const getUpdateWorkshopMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkshop>>, TError,{id: number;data: BodyType<WorkshopUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateWorkshop>>, TError,{id: number;data: BodyType<WorkshopUpdate>}, TContext> => {
+
+const mutationKey = ['updateWorkshop'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateWorkshop>>, {id: number;data: BodyType<WorkshopUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateWorkshop(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateWorkshopMutationResult = NonNullable<Awaited<ReturnType<typeof updateWorkshop>>>
+    export type UpdateWorkshopMutationBody = BodyType<WorkshopUpdate>
+    export type UpdateWorkshopMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Update a workshop
+ */
+export const useUpdateWorkshop = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateWorkshop>>, TError,{id: number;data: BodyType<WorkshopUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateWorkshop>>,
+        TError,
+        {id: number;data: BodyType<WorkshopUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateWorkshopMutationOptions(options));
+    }
+
+export const getDeleteWorkshopUrl = (id: number,) => {
+
+
+
+
+  return `/api/portfolio/workshops/${id}`
+}
+
+/**
+ * @summary Delete a workshop
+ */
+export const deleteWorkshop = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteWorkshopUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteWorkshopMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkshop>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteWorkshop>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteWorkshop'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteWorkshop>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteWorkshop(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteWorkshopMutationResult = NonNullable<Awaited<ReturnType<typeof deleteWorkshop>>>
+
+    export type DeleteWorkshopMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete a workshop
+ */
+export const useDeleteWorkshop = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteWorkshop>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteWorkshop>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteWorkshopMutationOptions(options));
     }
 
 export const getListSoapNotesUrl = (params?: ListSoapNotesParams,) => {

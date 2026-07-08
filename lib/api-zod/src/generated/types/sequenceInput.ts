@@ -7,11 +7,13 @@
  */
 import type { Exercise } from './exercise';
 import type { SequenceInputCategory } from './sequenceInputCategory';
+import type { SequenceInputSessionType } from './sequenceInputSessionType';
 
 export interface SequenceInput {
   title: string;
   description?: string;
   category?: SequenceInputCategory;
+  sessionType?: SequenceInputSessionType;
   tags?: string[];
   contraindications?: string[];
   equipment?: string[];

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'wouter';
-import { LayoutDashboard, Calendar, Users, FolderOpen, CreditCard, BookUser, FileText } from 'lucide-react';
+import { LayoutDashboard, Calendar, Users, FolderOpen, CreditCard, BookUser, FileText, BookMarked } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ShellProps {
@@ -15,6 +15,7 @@ export function Shell({ children }: ShellProps) {
     { href: '/schedule', label: '스케줄', icon: Calendar },
     { href: '/members', label: '회원 관리', icon: Users },
     { href: '/sequences', label: '시퀀스', icon: FolderOpen },
+    { href: '/workshops', label: '워크샵 노트', icon: BookMarked },
     { href: '/pay', label: '급여 정산', icon: CreditCard },
     { href: '/portfolio', label: '포트폴리오', icon: BookUser },
     { href: '/resume', label: '이력서', icon: FileText },

@@ -10,6 +10,7 @@ export const sequencesTable = pgTable("sequences", {
   targetMuscles: text("target_muscles").array().notNull().default([]),
   durationMinutes: integer("duration_minutes"),
   category: text("category").notNull().default("classic"), // classic | modern | rehab
+  sessionType: text("session_type").notNull().default("individual"), // individual | group
   tags: text("tags").array().notNull().default([]),
   contraindications: text("contraindications").array().notNull().default([]),
   exercises: jsonb("exercises").notNull().default([]),

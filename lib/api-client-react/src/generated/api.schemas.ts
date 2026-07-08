@@ -201,6 +201,50 @@ export interface Exercise {
   order?: number;
 }
 
+export interface Workshop {
+  id: number;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  heldAt: string;
+  /** @nullable */
+  location?: string | null;
+  /** @nullable */
+  durationHours?: number | null;
+  status?: string;
+  /** @nullable */
+  notes?: string | null;
+  photoUrls?: string[];
+  /** @nullable */
+  canvasData?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface WorkshopInput {
+  title: string;
+  description?: string;
+  heldAt: string;
+  location?: string;
+  durationHours?: number;
+  status?: string;
+  notes?: string;
+  photoUrls?: string[];
+  canvasData?: string;
+}
+
+export interface WorkshopUpdate {
+  title?: string;
+  description?: string;
+  heldAt?: string;
+  location?: string;
+  durationHours?: number;
+  status?: string;
+  notes?: string;
+  photoUrls?: string[];
+  canvasData?: string;
+}
+
 /**
  * Sequence category
  */
@@ -213,6 +257,17 @@ export const SequenceCategory = {
   rehab: 'rehab',
 } as const;
 
+/**
+ * Whether this sequence is for individual or group sessions
+ */
+export type SequenceSessionType = typeof SequenceSessionType[keyof typeof SequenceSessionType];
+
+
+export const SequenceSessionType = {
+  individual: 'individual',
+  group: 'group',
+} as const;
+
 export interface Sequence {
   id: number;
   title: string;
@@ -220,6 +275,8 @@ export interface Sequence {
   description?: string | null;
   /** Sequence category */
   category?: SequenceCategory;
+  /** Whether this sequence is for individual or group sessions */
+  sessionType?: SequenceSessionType;
   /** Searchable tags e.g. ["둔근", "코어"] */
   tags?: string[];
   /** Conditions that contraindicate this sequence e.g. ["허리디스크"] */
@@ -244,10 +301,19 @@ export const SequenceInputCategory = {
   rehab: 'rehab',
 } as const;
 
+export type SequenceInputSessionType = typeof SequenceInputSessionType[keyof typeof SequenceInputSessionType];
+
+
+export const SequenceInputSessionType = {
+  individual: 'individual',
+  group: 'group',
+} as const;
+
 export interface SequenceInput {
   title: string;
   description?: string;
   category?: SequenceInputCategory;
+  sessionType?: SequenceInputSessionType;
   tags?: string[];
   contraindications?: string[];
   equipment?: string[];
@@ -265,10 +331,19 @@ export const SequenceUpdateCategory = {
   rehab: 'rehab',
 } as const;
 
+export type SequenceUpdateSessionType = typeof SequenceUpdateSessionType[keyof typeof SequenceUpdateSessionType];
+
+
+export const SequenceUpdateSessionType = {
+  individual: 'individual',
+  group: 'group',
+} as const;
+
 export interface SequenceUpdate {
   title?: string;
   description?: string;
   category?: SequenceUpdateCategory;
+  sessionType?: SequenceUpdateSessionType;
   tags?: string[];
   contraindications?: string[];
   equipment?: string[];
@@ -450,6 +525,7 @@ export type ListSequencesParams = {
 equipment?: string;
 targetMuscle?: string;
 category?: ListSequencesCategory;
+sessionType?: ListSequencesSessionType;
 };
 
 export type ListSequencesCategory = typeof ListSequencesCategory[keyof typeof ListSequencesCategory];
@@ -459,6 +535,14 @@ export const ListSequencesCategory = {
   classic: 'classic',
   modern: 'modern',
   rehab: 'rehab',
+} as const;
+
+export type ListSequencesSessionType = typeof ListSequencesSessionType[keyof typeof ListSequencesSessionType];
+
+
+export const ListSequencesSessionType = {
+  individual: 'individual',
+  group: 'group',
 } as const;
 
 export type ListSoapNotesParams = {

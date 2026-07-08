@@ -1,15 +1,23 @@
 import React, { useState } from 'react';
-import { useListSequences } from '@workspace/api-client-react';
+import { useListSequences, useCreateSequence } from '@workspace/api-client-react';
 import { Shell } from '@/components/layout/Shell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Search, Plus, Filter, Clock, AlertTriangle } from 'lucide-react';
-import { Link } from 'wouter';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Search, Plus, Filter, Clock, AlertTriangle, Users, User } from 'lucide-react';
+import { Link, useLocation } from 'wouter';
 
 type Category = 'all' | 'classic' | 'modern' | 'rehab';
+type SessionTypeFilter = 'all' | 'individual' | 'group';
 
 const CATEGORY_CONFIG = {
   all: { label: '전체' },
@@ -18,14 +26,29 @@ const CATEGORY_CONFIG = {
   rehab: { label: '재활', description: '원인-평가-솔루션 프로토콜' },
 } as const;
 
+const SESSION_TYPE_CONFIG: Record<SessionTypeFilter, { label: string }> = {
+  all: { label: '전체' },
+  individual: { label: '개인' },
+  group: { label: '그룹' },
+};
+
 export function Sequences() {
+  const [, navigate] = useLocation();
   const [category, setCategory] = useState<Category>('all');
+  const [sessionTypeFilter, setSessionTypeFilter] = useState<SessionTypeFilter>('all');
   const [equipmentFilter, setEquipmentFilter] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showCreate, setShowCreate] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newCategory, setNewCategory] = useState<'classic' | 'modern' | 'rehab'>('classic');
+  const [newSessionType, setNewSessionType] = useState<'individual' | 'group'>('individual');
+
+  const createSequence = useCreateSequence();
 
   const { data: sequences, isLoading } = useListSequences({
     equipment: equipmentFilter || undefined,
     category: category !== 'all' ? category : undefined,
+    sessionType: sessionTypeFilter !== 'all' ? sessionTypeFilter : undefined,
   });
 
   const equipments = ['리포머', '캐딜락', '바렐', '체어', '매트'];
@@ -48,6 +71,20 @@ export function Sequences() {
     rehab: 'border-t-amber-500',
   };
 
+  const handleCreate = () => {
+    if (!newTitle) return;
+    createSequence.mutate(
+      { data: { title: newTitle, category: newCategory as any, sessionType: newSessionType as any } },
+      {
+        onSuccess: (seq) => {
+          setShowCreate(false);
+          setNewTitle('');
+          navigate(`/sequences/${seq.id}`);
+        },
+      }
+    );
+  };
+
   return (
     <Shell>
       <div className="flex-1 flex flex-col h-[100dvh] overflow-hidden">
@@ -59,7 +96,7 @@ export function Sequences() {
                 자주 사용하는 운동 시퀀스를 저장하고 불러오세요.
               </p>
             </div>
-            <Button className="gap-2">
+            <Button className="gap-2" onClick={() => setShowCreate(true)}>
               <Plus className="w-4 h-4" />
               새 시퀀스 만들기
             </Button>
@@ -76,8 +113,8 @@ export function Sequences() {
             </TabsList>
           </Tabs>
 
-          {/* Search + equipment filters */}
-          <div className="flex flex-col sm:flex-row gap-4">
+          {/* Search + filters row */}
+          <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1 max-w-md">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -87,27 +124,46 @@ export function Sequences() {
                 className="pl-9"
               />
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0">
-              <Button
-                variant={equipmentFilter === '' ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setEquipmentFilter('')}
-                className="rounded-full"
-              >
-                전체 기구
-              </Button>
-              {equipments.map((eq) => (
-                <Button
-                  key={eq}
-                  variant={equipmentFilter === eq ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => setEquipmentFilter(eq === equipmentFilter ? '' : eq)}
-                  className="rounded-full whitespace-nowrap"
+
+            {/* Group/Individual filter */}
+            <div className="flex gap-1 border rounded-lg p-1 bg-background shrink-0">
+              {(Object.entries(SESSION_TYPE_CONFIG) as [SessionTypeFilter, { label: string }][]).map(([key, cfg]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setSessionTypeFilter(key)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+                    ${sessionTypeFilter === key ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                 >
-                  {eq}
-                </Button>
+                  {key === 'individual' && <User className="w-3.5 h-3.5" />}
+                  {key === 'group' && <Users className="w-3.5 h-3.5" />}
+                  {cfg.label}
+                </button>
               ))}
             </div>
+          </div>
+
+          {/* Equipment chips */}
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            <Button
+              variant={equipmentFilter === '' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setEquipmentFilter('')}
+              className="rounded-full shrink-0"
+            >
+              전체 기구
+            </Button>
+            {equipments.map((eq) => (
+              <Button
+                key={eq}
+                variant={equipmentFilter === eq ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setEquipmentFilter(eq === equipmentFilter ? '' : eq)}
+                className="rounded-full whitespace-nowrap shrink-0"
+              >
+                {eq}
+              </Button>
+            ))}
           </div>
         </header>
 
@@ -123,22 +179,32 @@ export function Sequences() {
               {filtered.map((seq) => {
                 const cat = seq.category ?? 'classic';
                 const borderColor = categoryBorderColor[cat] ?? 'border-t-muted';
+                const isGroup = seq.sessionType === 'group';
                 return (
                   <Link key={seq.id} href={`/sequences/${seq.id}`}>
                     <Card
                       className={`h-full flex flex-col hover:border-primary/50 transition-all cursor-pointer group hover:shadow-md border-t-4 ${borderColor}`}
                     >
                       <CardContent className="p-5 flex-1">
-                        <div className="flex justify-between items-start mb-2">
-                          <h3 className="font-bold text-lg leading-tight group-hover:text-primary transition-colors line-clamp-2">
+                        <div className="flex justify-between items-start mb-2 gap-2">
+                          <h3 className="font-bold text-lg leading-tight group-hover:text-primary transition-colors line-clamp-2 flex-1">
                             {seq.title}
                           </h3>
-                          <Badge
-                            variant="outline"
-                            className="text-[10px] shrink-0 ml-2"
-                          >
-                            {CATEGORY_CONFIG[cat as Category]?.label ?? cat}
-                          </Badge>
+                          <div className="flex flex-col gap-1 items-end shrink-0">
+                            <Badge variant="outline" className="text-[10px]">
+                              {CATEGORY_CONFIG[cat as Category]?.label ?? cat}
+                            </Badge>
+                            <Badge
+                              variant="secondary"
+                              className={`text-[10px] gap-1 ${isGroup ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}
+                            >
+                              {isGroup ? (
+                                <><Users className="w-2.5 h-2.5" />그룹</>
+                              ) : (
+                                <><User className="w-2.5 h-2.5" />개인</>
+                              )}
+                            </Badge>
+                          </div>
                         </div>
 
                         <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
@@ -146,7 +212,6 @@ export function Sequences() {
                         </p>
 
                         <div className="space-y-2 mt-auto">
-                          {/* Tags */}
                           {seq.tags && seq.tags.length > 0 && (
                             <div className="flex flex-wrap gap-1">
                               {seq.tags.map((tag) => (
@@ -156,7 +221,6 @@ export function Sequences() {
                               ))}
                             </div>
                           )}
-                          {/* Equipment */}
                           {seq.equipment && seq.equipment.length > 0 && (
                             <div className="flex flex-wrap gap-1.5">
                               {seq.equipment.map((eq) => (
@@ -170,7 +234,6 @@ export function Sequences() {
                               ))}
                             </div>
                           )}
-                          {/* Contraindications warning */}
                           {seq.contraindications && seq.contraindications.length > 0 && (
                             <div className="flex items-start gap-1.5 bg-amber-50 dark:bg-amber-950/20 rounded p-1.5 mt-1">
                               <AlertTriangle className="w-3 h-3 text-amber-500 flex-shrink-0 mt-0.5" />
@@ -206,6 +269,7 @@ export function Sequences() {
                   setEquipmentFilter('');
                   setCategory('all');
                   setSearchQuery('');
+                  setSessionTypeFilter('all');
                 }}
               >
                 필터 초기화
@@ -214,6 +278,72 @@ export function Sequences() {
           )}
         </div>
       </div>
+
+      {/* Create dialog */}
+      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>새 시퀀스 만들기</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div>
+              <label className="text-sm font-semibold mb-1.5 block">시퀀스 제목 *</label>
+              <Input
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                placeholder="예) 둔근 강화 리포머 시퀀스"
+                onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
+                autoFocus
+              />
+            </div>
+            <div>
+              <label className="text-sm font-semibold mb-2 block">카테고리</label>
+              <div className="flex gap-2">
+                {(['classic', 'modern', 'rehab'] as const).map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setNewCategory(cat)}
+                    className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition-all
+                      ${newCategory === cat ? 'border-primary bg-primary/5 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'}`}
+                  >
+                    {CATEGORY_CONFIG[cat].label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="text-sm font-semibold mb-2 block">수업 유형</label>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNewSessionType('individual')}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border-2 text-sm font-medium transition-all
+                    ${newSessionType === 'individual' ? 'border-green-500 bg-green-50 text-green-700' : 'border-border text-muted-foreground hover:border-green-300'}`}
+                >
+                  <User className="w-4 h-4" />
+                  개인 레슨
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewSessionType('group')}
+                  className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg border-2 text-sm font-medium transition-all
+                    ${newSessionType === 'group' ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-border text-muted-foreground hover:border-blue-300'}`}
+                >
+                  <Users className="w-4 h-4" />
+                  그룹 레슨
+                </button>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCreate(false)}>취소</Button>
+            <Button onClick={handleCreate} disabled={!newTitle || createSequence.isPending}>
+              만들기
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Shell>
   );
 }

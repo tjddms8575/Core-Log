@@ -11,5 +11,8 @@ export const workshopsTable = pgTable("workshops", {
   participantCount: integer("participant_count"),
   status: varchar("status", { length: 20 }).notNull().default("completed"),
   notes: text("notes"),
+  photoUrls: text("photo_urls").array().notNull().default([]),
+  canvasData: text("canvas_data"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

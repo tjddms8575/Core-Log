@@ -168,7 +168,10 @@ function formatWorkshop(w: typeof workshopsTable.$inferSelect) {
     participantCount: w.participantCount,
     status: w.status,
     notes: w.notes,
+    photoUrls: w.photoUrls ?? [],
+    canvasData: w.canvasData ?? null,
     createdAt: w.createdAt.toISOString(),
+    updatedAt: w.updatedAt.toISOString(),
   };
 }
 
@@ -180,8 +183,16 @@ router.get("/portfolio/workshops", async (_req, res) => {
   res.json(rows.map(formatWorkshop));
 });
 
+router.get("/portfolio/workshops/:id", async (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) { res.status(400).json({ error: "유효하지 않은 ID입니다" }); return; }
+  const [row] = await db.select().from(workshopsTable).where(eq(workshopsTable.id, id));
+  if (!row) { res.status(404).json({ error: "워크샵을 찾을 수 없습니다" }); return; }
+  res.json(formatWorkshop(row));
+});
+
 router.post("/portfolio/workshops", async (req, res) => {
-  const { title, description, heldAt, location, durationHours, capacity, participantCount, status, notes } = req.body;
+  const { title, description, heldAt, location, durationHours, capacity, participantCount, status, notes, photoUrls, canvasData } = req.body;
   if (!title || !heldAt) {
     res.status(400).json({ error: "title, heldAt은 필수입니다" });
     return;
@@ -198,6 +209,8 @@ router.post("/portfolio/workshops", async (req, res) => {
       participantCount: participantCount ?? null,
       status: status ?? "completed",
       notes: notes ?? null,
+      photoUrls: photoUrls ?? [],
+      canvasData: canvasData ?? null,
     })
     .returning();
   res.status(201).json(formatWorkshop(row));
@@ -207,8 +220,31 @@ router.patch("/portfolio/workshops/:id", async (req, res) => {
   const id = parseId(req.params.id);
   if (!id) { res.status(400).json({ error: "유효하지 않은 ID입니다" }); return; }
 
-  const { title, description, heldAt, location, durationHours, capacity, participantCount, status, notes } = req.body;
-  const updates: Record<string, unknown> = {};
+  const { title, description, heldAt, location, durationHours, capacity, participantCount, status, notes, photoUrls, canvasData } = req.body;
+
+  // Guard against oversized payloads stored in DB
+  const MAX_PHOTOS = 20;
+  const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB per photo
+  const MAX_CANVAS_BYTES = 3 * 1024 * 1024; // 3 MB for canvas data URL
+  if (photoUrls !== undefined) {
+    if (!Array.isArray(photoUrls) || photoUrls.length > MAX_PHOTOS) {
+      res.status(400).json({ error: `사진은 최대 ${MAX_PHOTOS}장까지 저장할 수 있습니다` });
+      return;
+    }
+    for (const url of photoUrls) {
+      if (typeof url !== 'string' || Buffer.byteLength(url, 'utf8') > MAX_PHOTO_BYTES) {
+        res.status(400).json({ error: '사진 크기가 너무 큽니다 (장당 최대 5MB)' });
+        return;
+      }
+    }
+  }
+  if (canvasData !== undefined && canvasData !== null) {
+    if (typeof canvasData !== 'string' || Buffer.byteLength(canvasData, 'utf8') > MAX_CANVAS_BYTES) {
+      res.status(400).json({ error: '드로잉 데이터가 너무 큽니다 (최대 3MB)' });
+      return;
+    }
+  }
+  const updates: Record<string, unknown> = { updatedAt: new Date() };
   if (title !== undefined) updates.title = title;
   if (description !== undefined) updates.description = description;
   if (heldAt !== undefined) updates.heldAt = heldAt;
@@ -218,11 +254,8 @@ router.patch("/portfolio/workshops/:id", async (req, res) => {
   if (participantCount !== undefined) updates.participantCount = participantCount;
   if (status !== undefined) updates.status = status;
   if (notes !== undefined) updates.notes = notes;
-
-  if (Object.keys(updates).length === 0) {
-    res.status(400).json({ error: "수정할 항목이 없습니다" });
-    return;
-  }
+  if (photoUrls !== undefined) updates.photoUrls = photoUrls;
+  if (canvasData !== undefined) updates.canvasData = canvasData;
 
   const [row] = await db
     .update(workshopsTable)

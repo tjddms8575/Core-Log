@@ -7,11 +7,13 @@
  */
 import type { Exercise } from './exercise';
 import type { SequenceUpdateCategory } from './sequenceUpdateCategory';
+import type { SequenceUpdateSessionType } from './sequenceUpdateSessionType';
 
 export interface SequenceUpdate {
   title?: string;
   description?: string;
   category?: SequenceUpdateCategory;
+  sessionType?: SequenceUpdateSessionType;
   tags?: string[];
   contraindications?: string[];
   equipment?: string[];

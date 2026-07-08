@@ -330,7 +330,8 @@ export const CopyWeekSessionsResponse = zod.array(CopyWeekSessionsResponseItem)
 export const ListSequencesQueryParams = zod.object({
   "equipment": zod.coerce.string().optional(),
   "targetMuscle": zod.coerce.string().optional(),
-  "category": zod.enum(['classic', 'modern', 'rehab']).optional()
+  "category": zod.enum(['classic', 'modern', 'rehab']).optional(),
+  "sessionType": zod.enum(['individual', 'group']).optional()
 })
 
 export const ListSequencesResponseItem = zod.object({
@@ -338,6 +339,7 @@ export const ListSequencesResponseItem = zod.object({
   "title": zod.string(),
   "description": zod.string().nullish(),
   "category": zod.enum(['classic', 'modern', 'rehab']).optional().describe('Sequence category'),
+  "sessionType": zod.enum(['individual', 'group']).optional().describe('Whether this sequence is for individual or group sessions'),
   "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
   "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
@@ -366,6 +368,7 @@ export const CreateSequenceBody = zod.object({
   "title": zod.string(),
   "description": zod.string().optional(),
   "category": zod.enum(['classic', 'modern', 'rehab']).optional(),
+  "sessionType": zod.enum(['individual', 'group']).optional(),
   "tags": zod.array(zod.string()).optional(),
   "contraindications": zod.array(zod.string()).optional(),
   "equipment": zod.array(zod.string()).optional(),
@@ -388,6 +391,7 @@ export const CreateSequenceResponse = zod.object({
   "title": zod.string(),
   "description": zod.string().nullish(),
   "category": zod.enum(['classic', 'modern', 'rehab']).optional().describe('Sequence category'),
+  "sessionType": zod.enum(['individual', 'group']).optional().describe('Whether this sequence is for individual or group sessions'),
   "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
   "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
@@ -420,6 +424,7 @@ export const GetSequenceResponse = zod.object({
   "title": zod.string(),
   "description": zod.string().nullish(),
   "category": zod.enum(['classic', 'modern', 'rehab']).optional().describe('Sequence category'),
+  "sessionType": zod.enum(['individual', 'group']).optional().describe('Whether this sequence is for individual or group sessions'),
   "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
   "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
@@ -451,6 +456,7 @@ export const UpdateSequenceBody = zod.object({
   "title": zod.string().optional(),
   "description": zod.string().optional(),
   "category": zod.enum(['classic', 'modern', 'rehab']).optional(),
+  "sessionType": zod.enum(['individual', 'group']).optional(),
   "tags": zod.array(zod.string()).optional(),
   "contraindications": zod.array(zod.string()).optional(),
   "equipment": zod.array(zod.string()).optional(),
@@ -473,6 +479,7 @@ export const UpdateSequenceResponse = zod.object({
   "title": zod.string(),
   "description": zod.string().nullish(),
   "category": zod.enum(['classic', 'modern', 'rehab']).optional().describe('Sequence category'),
+  "sessionType": zod.enum(['individual', 'group']).optional().describe('Whether this sequence is for individual or group sessions'),
   "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
   "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
@@ -501,6 +508,125 @@ export const DeleteSequenceParams = zod.object({
 })
 
 export const DeleteSequenceResponse = zod.void()
+
+
+/**
+ * @summary List workshops attended
+ */
+export const ListWorkshopsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "heldAt": zod.string(),
+  "location": zod.string().nullish(),
+  "durationHours": zod.number().nullish(),
+  "status": zod.string().optional(),
+  "notes": zod.string().nullish(),
+  "photoUrls": zod.array(zod.string()).optional(),
+  "canvasData": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().optional()
+})
+export const ListWorkshopsResponse = zod.array(ListWorkshopsResponseItem)
+
+
+/**
+ * @summary Create a workshop record
+ */
+export const CreateWorkshopBody = zod.object({
+  "title": zod.string(),
+  "description": zod.string().optional(),
+  "heldAt": zod.string(),
+  "location": zod.string().optional(),
+  "durationHours": zod.number().optional(),
+  "status": zod.string().optional(),
+  "notes": zod.string().optional(),
+  "photoUrls": zod.array(zod.string()).optional(),
+  "canvasData": zod.string().optional()
+})
+
+export const CreateWorkshopResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "heldAt": zod.string(),
+  "location": zod.string().nullish(),
+  "durationHours": zod.number().nullish(),
+  "status": zod.string().optional(),
+  "notes": zod.string().nullish(),
+  "photoUrls": zod.array(zod.string()).optional(),
+  "canvasData": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Get a workshop by ID
+ */
+export const GetWorkshopParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetWorkshopResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "heldAt": zod.string(),
+  "location": zod.string().nullish(),
+  "durationHours": zod.number().nullish(),
+  "status": zod.string().optional(),
+  "notes": zod.string().nullish(),
+  "photoUrls": zod.array(zod.string()).optional(),
+  "canvasData": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Update a workshop
+ */
+export const UpdateWorkshopParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateWorkshopBody = zod.object({
+  "title": zod.string().optional(),
+  "description": zod.string().optional(),
+  "heldAt": zod.string().optional(),
+  "location": zod.string().optional(),
+  "durationHours": zod.number().optional(),
+  "status": zod.string().optional(),
+  "notes": zod.string().optional(),
+  "photoUrls": zod.array(zod.string()).optional(),
+  "canvasData": zod.string().optional()
+})
+
+export const UpdateWorkshopResponse = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "heldAt": zod.string(),
+  "location": zod.string().nullish(),
+  "durationHours": zod.number().nullish(),
+  "status": zod.string().optional(),
+  "notes": zod.string().nullish(),
+  "photoUrls": zod.array(zod.string()).optional(),
+  "canvasData": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string().optional()
+})
+
+
+/**
+ * @summary Delete a workshop
+ */
+export const DeleteWorkshopParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteWorkshopResponse = zod.void()
 
 
 /**

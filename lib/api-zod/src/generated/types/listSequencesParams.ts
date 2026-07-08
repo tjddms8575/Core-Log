@@ -6,9 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ListSequencesCategory } from './listSequencesCategory';
+import type { ListSequencesSessionType } from './listSequencesSessionType';
 
 export type ListSequencesParams = {
 equipment?: string;
 targetMuscle?: string;
 category?: ListSequencesCategory;
+sessionType?: ListSequencesSessionType;
 };

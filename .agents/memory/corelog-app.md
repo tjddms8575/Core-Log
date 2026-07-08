@@ -13,13 +13,22 @@ description: Pilates instructor management app — stack, schema, and key decisi
 - Session status: "scheduled" | "completed" | "noshow" | "cancelled" (text column)
 - exercises stored as JSONB in sequences table
 - conditions stored as text[] on members table
-- sequences have category (classic/modern/rehab), tags[], contraindications[]
+- sequences have category (classic/modern/rehab), sessionType (individual/group), tags[], contraindications[]
 - sessions have feedbackText (for STT) and isDeducted (server-managed only, not client-writable)
+- workshops have photoUrls text[] (base64), canvasData text (canvas PNG data URL), updatedAt
 - Pay calculation done at query time in dashboard route, not stored
 - 3.3% freelancer tax auto-deducted in pay calculator
 
-**Auto-deduction rule**: PATCH /sessions/:id wraps status change in a DB transaction; when status→completed and !isDeducted, decrements member remainingSessions and sets isDeducted=true. Revert from completed restores count. isDeducted is NEVER accepted from client payload (removed from destructuring).
+**Auto-deduction rule**: PATCH /sessions/:id wraps status change in a DB transaction; when status→completed and !isDeducted, decrements member remainingSessions and sets isDeducted=true. Revert from completed restores count. isDeducted is NEVER accepted from client payload.
 
-**Why:** Korean-only Pilates instructor tool; no auth (single instructor); safety alert uses member.conditions vs sequence.contraindications displayed informally in UI
+**Spring settings**: Each exercise in JSONB has isApparatus bool; springCount int; for modern category also springIntensity (light/medium/heavy) and springColor (red/blue/yellow/green/purple/orange). All stored in the exercises JSONB array — no schema change needed.
 
-**Portfolio/Resume**: singleton profile via singletonKey unique constraint + INSERT ON CONFLICT DO UPDATE; career_history and workshops tables for timeline
+**Workshop photos/canvas**: stored as base64 data URLs in DB. Server enforces: max 20 photos, 5MB/photo, 3MB canvas data. Large base64 is a known tradeoff for self-contained single-instructor app; future migration to object storage is documented.
+
+**Query invalidation**: Workshop mutations (create/delete in Workshops.tsx, update in WorkshopDetail.tsx) must invalidate getListWorkshopsQueryKey() via useQueryClient. The update hook handles this via queryClient.invalidateQueries.
+
+**SessionType filter**: sequences.ts treats null DB value as 'individual' at filter time with `?? 'individual'` to match formatSequence defaults.
+
+**Portfolio/Resume**: singleton profile via singletonKey unique constraint + INSERT ON CONFLICT DO UPDATE; career_history and workshops tables for timeline.
+
+**Workshop page**: /workshops (list) and /workshops/:id (detail with DrawingCanvas HTML5 canvas, photo upload, notes, print). Uses /portfolio/workshops API routes.
