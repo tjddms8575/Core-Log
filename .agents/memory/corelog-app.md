@@ -33,6 +33,16 @@ description: Pilates instructor management app — stack, schema, and key decisi
 
 **Workshop page**: /workshops (list) and /workshops/:id (detail with DrawingCanvas HTML5 canvas, photo upload, notes, print). Uses /portfolio/workshops API routes.
 
+**AI 운동 추천 기능**:
+- POST /api/ai/recommend — OpenAI gpt-5.4-mini, response_format json_object
+- 입력: memberName, conditions, bodyAssessmentNotes, category, sessionType, existingTargetMuscles
+- 출력: { targetMuscles, rationale, warmup[], main[], cooldown[] }
+- 입력 길이 제한(MAX_NOTES_LEN=1000, MAX_NAME_LEN=50) + 출력 coerceExercise 검증 적용
+- 프론트: AiRecommendModal (artifacts/corelog/src/components/ai/AiRecommendModal.tsx)
+- 진입점: SequenceDetail 헤더 "AI 추천" 버튼, MemberDetail 체형분석 탭 "AI 운동 추천" 버튼
+- 적용 시 targetMuscles 병합 + 운동 3단계(warmup/main/cooldown) 기존 목록에 추가
+- integrations-openai-ai-server lib 추가 (lib/integrations-openai-ai-server)
+
 **Premium paywall (Whop)**:
 - Free: 대시보드, 스케줄, 회원관리, 급여정산, 포트폴리오
 - Premium ($33.33 one-time): 시퀀스, 워크샵노트, 이력서

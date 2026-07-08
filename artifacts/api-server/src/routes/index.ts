@@ -9,6 +9,7 @@ import paySettingsRouter from "./pay-settings";
 import dashboardRouter from "./dashboard";
 import portfolioRouter from "./portfolio";
 import whopRouter from "./whop";
+import aiRecommendRouter from "./ai-recommend";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(paySettingsRouter);
 router.use(dashboardRouter);
 router.use(portfolioRouter);
 router.use(whopRouter);
+router.use(aiRecommendRouter);
 
 export default router;

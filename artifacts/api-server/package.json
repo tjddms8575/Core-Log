@@ -12,6 +12,7 @@
   "dependencies": {
     "@whop/sdk": "^0.0.40",
     "@workspace/api-zod": "workspace:*",
+    "@workspace/integrations-openai-ai-server": "workspace:*",
     "@workspace/db": "workspace:*",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

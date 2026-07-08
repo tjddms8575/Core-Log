@@ -83,10 +83,22 @@ router.post("/whop/verify", async (req, res) => {
 
     // Unlock premium in DB (server-verified)
     const membershipId: string = completedPayment.membership_id ?? completedPayment.id ?? "";
-    await db
+    const updateResult = await db
       .update(instructorProfileTable)
       .set({ premiumUnlocked: true, whopMembershipId: membershipId })
       .where(eq(instructorProfileTable.singletonKey, "default"));
+
+    // Ensure the row actually existed and was updated
+    const rowsAffected = (updateResult as any).rowCount ?? (updateResult as any).rowsAffected ?? 1;
+    if (rowsAffected === 0) {
+      // Row was missing — create it with premium enabled
+      await db.insert(instructorProfileTable)
+        .values({ singletonKey: "default", premiumUnlocked: true, whopMembershipId: membershipId })
+        .onConflictDoUpdate({
+          target: instructorProfileTable.singletonKey,
+          set: { premiumUnlocked: true, whopMembershipId: membershipId },
+        });
+    }
 
     res.json({ premiumUnlocked: true, membershipId });
   } catch (err) {

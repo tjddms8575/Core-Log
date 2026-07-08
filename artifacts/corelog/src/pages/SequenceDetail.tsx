@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Save, GripVertical, Plus, Trash2, AlertTriangle, X, Users, User, Package } from 'lucide-react';
+import { ArrowLeft, Save, GripVertical, Plus, Trash2, AlertTriangle, X, Users, User, Package, Sparkles } from 'lucide-react';
+import { AiRecommendModal, type AiRecommendResult } from '@/components/ai/AiRecommendModal';
 import { Link } from 'wouter';
 import {
   DndContext,
@@ -318,6 +319,8 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
   const [smallEquipment, setSmallEquipment] = useState<string[]>([]);
   const [contraindications, setContraindications] = useState<string[]>([]);
   const [exercises, setExercises] = useState<any[]>([]);
+  const [showAiModal, setShowAiModal] = useState(false);
+  const [targetMuscles, setTargetMuscles] = useState<string[]>([]);
 
   useEffect(() => {
     if (sequence) {
@@ -334,6 +337,7 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
           id: e.id || `ex-${i}`,
         }))
       );
+      setTargetMuscles(sequence.targetMuscles ?? []);
     }
   }, [sequence]);
 
@@ -378,6 +382,33 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
     ]);
   };
 
+  const handleApplyAiRecommendation = (result: AiRecommendResult) => {
+    // Merge target muscles (dedupe) using functional update to avoid stale closure
+    setTargetMuscles((prev) => Array.from(new Set([...prev, ...result.targetMuscles])));
+
+    // Convert AI exercises to sequence exercise format and append
+    const toExercise = (ex: any, phase: string) => ({
+      id: `ai-${phase}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: ex.name,
+      phase,
+      reps: ex.reps ?? null,
+      sets: ex.sets ?? null,
+      duration: ex.duration ?? null,
+      isApparatus: ex.isApparatus ?? false,
+      springCount: null,
+      springIntensity: null,
+      springColor: null,
+    });
+
+    const newExercises = [
+      ...result.warmup.map((e) => toExercise(e, 'warmup')),
+      ...result.main.map((e) => toExercise(e, 'main')),
+      ...result.cooldown.map((e) => toExercise(e, 'cooldown')),
+    ];
+
+    setExercises((prev) => [...prev, ...newExercises]);
+  };
+
   const handleSave = () => {
     updateSequence.mutate({
       id: sequenceId,
@@ -389,7 +420,8 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
         tags,
         smallEquipment: smallEquipment as any,
         contraindications,
-        exercises: exercises.map((e, i) => ({ ...e, order: i })),
+        targetMuscles,
+      exercises: exercises.map((e, i) => ({ ...e, order: i })),
       },
     });
   };
@@ -413,10 +445,20 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
             </Link>
             <h1 className="text-xl font-bold tracking-tight">시퀀스 편집</h1>
           </div>
-          <Button onClick={handleSave} disabled={updateSequence.isPending} className="gap-2">
-            <Save className="w-4 h-4" />
-            {updateSequence.isPending ? '저장 중...' : '저장하기'}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setShowAiModal(true)}
+              className="gap-2 border-violet-300 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-400 dark:hover:bg-violet-950/30"
+            >
+              <Sparkles className="w-4 h-4" />
+              AI 추천
+            </Button>
+            <Button onClick={handleSave} disabled={updateSequence.isPending} className="gap-2">
+              <Save className="w-4 h-4" />
+              {updateSequence.isPending ? '저장 중...' : '저장하기'}
+            </Button>
+          </div>
         </header>
 
         <div className="flex-1 overflow-auto p-6 lg:p-8">
@@ -587,6 +629,14 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
           </div>
         </div>
       </div>
+      <AiRecommendModal
+        open={showAiModal}
+        onOpenChange={setShowAiModal}
+        category={category}
+        sessionType={sessionType}
+        existingTargetMuscles={targetMuscles}
+        onApply={handleApplyAiRecommendation}
+      />
     </Shell>
   );
 }

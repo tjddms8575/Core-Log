@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Edit2, Plus, Calendar, FileText, Image as ImageIcon, Grid3X3 } from 'lucide-react';
+import { ArrowLeft, Edit2, Plus, Calendar, FileText, Image as ImageIcon, Grid3X3, Sparkles } from 'lucide-react';
+import { AiRecommendModal } from '@/components/ai/AiRecommendModal';
 import { Link } from 'wouter';
 import { format } from 'date-fns';
 import { ko } from 'date-fns/locale';
@@ -24,6 +25,7 @@ export function MemberDetail({ params }: { params: { id: string } }) {
   const memberId = Number(params.id);
   const [activeTab, setActiveTab] = useState('soap');
   const [gridOverlay, setGridOverlay] = useState(false);
+  const [showAiModal, setShowAiModal] = useState(false);
 
   const { data: member, isLoading: isLoadingMember } = useGetMember(memberId);
   const { data: summary } = useGetMemberSessionSummary(memberId);
@@ -240,6 +242,15 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                     <h3 className="text-lg font-semibold">체형 분석 기록</h3>
                     <div className="flex items-center gap-2">
                       <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-2 border-violet-300 text-violet-700 hover:bg-violet-50 dark:border-violet-700 dark:text-violet-400"
+                        onClick={() => setShowAiModal(true)}
+                      >
+                        <Sparkles className="w-4 h-4" />
+                        AI 운동 추천
+                      </Button>
+                      <Button
                         variant={gridOverlay ? 'default' : 'outline'}
                         size="sm"
                         className="gap-2"
@@ -406,6 +417,18 @@ export function MemberDetail({ params }: { params: { id: string } }) {
           </div>
         </div>
       </div>
+      <AiRecommendModal
+        open={showAiModal}
+        onOpenChange={setShowAiModal}
+        memberName={member.name}
+        conditions={member.conditions ?? []}
+        bodyAssessmentNotes={assessments?.[0]?.notes ?? ''}
+        sessionType="individual"
+        onApply={() => {
+          // 시퀀스 페이지에서 적용 — 여기서는 모달 닫기만
+          setShowAiModal(false);
+        }}
+      />
     </Shell>
   );
 }
