@@ -1,5 +1,4 @@
 import React from 'react';
-import { Shell } from '@/components/layout/Shell';
 import { Dashboard } from '@/pages/Dashboard';
 import { Members } from '@/pages/Members';
 import { MemberDetail } from '@/pages/MemberDetail';
@@ -11,6 +10,9 @@ import { Portfolio } from '@/pages/Portfolio';
 import { Resume } from '@/pages/Resume';
 import { Workshops } from '@/pages/Workshops';
 import { WorkshopDetail } from '@/pages/WorkshopDetail';
+import { PaymentSuccess } from '@/pages/PaymentSuccess';
+import { PremiumGate } from '@/components/premium/PremiumGate';
+import { PremiumProvider } from '@/context/PremiumContext';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
@@ -26,13 +28,32 @@ function Router() {
       <Route path="/schedule" component={Schedule} />
       <Route path="/members" component={Members} />
       <Route path="/members/:id" component={MemberDetail} />
-      <Route path="/sequences" component={Sequences} />
-      <Route path="/sequences/:id" component={SequenceDetail} />
-      <Route path="/workshops" component={Workshops} />
-      <Route path="/workshops/:id" component={WorkshopDetail} />
+      <Route path="/sequences">
+        <PremiumGate featureName="시퀀스 라이브러리"><Sequences /></PremiumGate>
+      </Route>
+      <Route path="/sequences/:id">
+        {(params) => (
+          <PremiumGate featureName="시퀀스 라이브러리">
+            <SequenceDetail params={params as { id: string }} />
+          </PremiumGate>
+        )}
+      </Route>
+      <Route path="/workshops">
+        <PremiumGate featureName="워크샵 노트"><Workshops /></PremiumGate>
+      </Route>
+      <Route path="/workshops/:id">
+        {(params) => (
+          <PremiumGate featureName="워크샵 노트">
+            <WorkshopDetail params={params as { id: string }} />
+          </PremiumGate>
+        )}
+      </Route>
       <Route path="/pay" component={Pay} />
       <Route path="/portfolio" component={Portfolio} />
-      <Route path="/resume" component={Resume} />
+      <Route path="/resume">
+        <PremiumGate featureName="이력서"><Resume /></PremiumGate>
+      </Route>
+      <Route path="/payment-success" component={PaymentSuccess} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -43,7 +64,9 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
+          <PremiumProvider>
+            <Router />
+          </PremiumProvider>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>

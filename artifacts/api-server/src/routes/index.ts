@@ -8,6 +8,7 @@ import bodyAssessmentsRouter from "./body-assessments";
 import paySettingsRouter from "./pay-settings";
 import dashboardRouter from "./dashboard";
 import portfolioRouter from "./portfolio";
+import whopRouter from "./whop";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(bodyAssessmentsRouter);
 router.use(paySettingsRouter);
 router.use(dashboardRouter);
 router.use(portfolioRouter);
+router.use(whopRouter);
 
 export default router;

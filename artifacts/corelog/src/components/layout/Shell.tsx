@@ -1,24 +1,34 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { LayoutDashboard, Calendar, Users, FolderOpen, CreditCard, BookUser, FileText, BookMarked } from 'lucide-react';
+import {
+  LayoutDashboard, Calendar, Users, FolderOpen, CreditCard,
+  BookUser, FileText, BookMarked, Lock, Sparkles,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { usePremium } from '@/context/PremiumContext';
+import { UpgradeModal } from '@/components/premium/UpgradeModal';
 
 interface ShellProps {
   children: React.ReactNode;
 }
 
+const FREE_ROUTES = new Set(['/', '/schedule', '/members', '/pay', '/portfolio']);
+const PREMIUM_ROUTES = new Set(['/sequences', '/workshops', '/resume']);
+
 export function Shell({ children }: ShellProps) {
   const [location] = useLocation();
+  const { premiumUnlocked } = usePremium();
+  const [showUpgrade, setShowUpgrade] = useState(false);
 
   const navItems = [
-    { href: '/', label: '대시보드', icon: LayoutDashboard },
-    { href: '/schedule', label: '스케줄', icon: Calendar },
-    { href: '/members', label: '회원 관리', icon: Users },
-    { href: '/sequences', label: '시퀀스', icon: FolderOpen },
-    { href: '/workshops', label: '워크샵 노트', icon: BookMarked },
-    { href: '/pay', label: '급여 정산', icon: CreditCard },
-    { href: '/portfolio', label: '포트폴리오', icon: BookUser },
-    { href: '/resume', label: '이력서', icon: FileText },
+    { href: '/',          label: '대시보드',    icon: LayoutDashboard },
+    { href: '/schedule',  label: '스케줄',      icon: Calendar },
+    { href: '/members',   label: '회원 관리',   icon: Users },
+    { href: '/sequences', label: '시퀀스',       icon: FolderOpen,  premium: true },
+    { href: '/workshops', label: '워크샵 노트',  icon: BookMarked,  premium: true },
+    { href: '/pay',       label: '급여 정산',   icon: CreditCard },
+    { href: '/portfolio', label: '포트폴리오',  icon: BookUser },
+    { href: '/resume',    label: '이력서',      icon: FileText,    premium: true },
   ];
 
   return (
@@ -32,34 +42,78 @@ export function Shell({ children }: ShellProps) {
             코어로그
           </Link>
         </div>
-        
+
         <nav className="flex-1 px-4 space-y-1">
           {navItems.map((item) => {
+            const isPremium = item.premium === true;
+            const isLocked = isPremium && !premiumUnlocked;
             const isActive = location === item.href || (item.href !== '/' && location.startsWith(item.href));
             const Icon = item.icon;
-            
+
+            if (isLocked) {
+              return (
+                <button
+                  key={item.href}
+                  type="button"
+                  onClick={() => setShowUpgrade(true)}
+                  className={cn(
+                    'w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors text-left',
+                    'text-sidebar-foreground/50 hover:bg-sidebar-accent/30 hover:text-sidebar-foreground/70',
+                  )}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="flex-1">{item.label}</span>
+                  <Lock className="w-3.5 h-3.5 shrink-0 text-muted-foreground/50" />
+                </button>
+              );
+            }
+
             return (
-              <Link 
-                key={item.href} 
+              <Link
+                key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
-                  isActive 
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground" 
-                    : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground"
+                  'flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors',
+                  isActive
+                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                    : 'text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-accent-foreground',
                 )}
               >
                 <Icon className="w-4 h-4" />
-                {item.label}
+                <span className="flex-1">{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
+        {/* Premium upgrade banner (only when locked) */}
+        {!premiumUnlocked && (
+          <div className="mx-4 mb-3">
+            <button
+              type="button"
+              onClick={() => setShowUpgrade(true)}
+              className="w-full rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 px-4 py-3 text-left hover:from-primary/15 hover:to-primary/10 transition-all group"
+            >
+              <div className="flex items-center gap-2 mb-1">
+                <Sparkles className="w-3.5 h-3.5 text-primary" />
+                <span className="text-xs font-semibold text-primary">프리미엄 잠금 해제</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-snug">
+                시퀀스 · 워크샵 노트 · 이력서
+                <br />1회 결제($33.33) · 영구 사용
+              </p>
+            </button>
+          </div>
+        )}
+
         <div className="p-4 border-t">
           <div className="flex items-center gap-3 px-3 py-2">
             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center overflow-hidden">
-              <img src={`https://api.dicebear.com/7.x/initials/svg?seed=Instructor&backgroundColor=1abc9c`} alt="User" className="w-full h-full object-cover" />
+              <img
+                src="https://api.dicebear.com/7.x/initials/svg?seed=Instructor&backgroundColor=1abc9c"
+                alt="User"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">정강사</p>
@@ -72,6 +126,8 @@ export function Shell({ children }: ShellProps) {
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {children}
       </main>
+
+      <UpgradeModal open={showUpgrade} onOpenChange={setShowUpgrade} />
     </div>
   );
 }

@@ -32,3 +32,13 @@ description: Pilates instructor management app — stack, schema, and key decisi
 **Portfolio/Resume**: singleton profile via singletonKey unique constraint + INSERT ON CONFLICT DO UPDATE; career_history and workshops tables for timeline.
 
 **Workshop page**: /workshops (list) and /workshops/:id (detail with DrawingCanvas HTML5 canvas, photo upload, notes, print). Uses /portfolio/workshops API routes.
+
+**Premium paywall (Whop)**:
+- Free: 대시보드, 스케줄, 회원관리, 급여정산, 포트폴리오
+- Premium ($33.33 one-time): 시퀀스, 워크샵노트, 이력서
+- Whop company: biz_wXU3YbCZJhFrFm | plan: plan_Is7XVpry0rLNr | product: prod_1TccMNW3p3raR
+- whopClient.ts in artifacts/api-server/src/ fetches API key via Replit connector proxy
+- premiumUnlocked boolean + whopMembershipId stored in instructor_profile table
+- Routes: GET /api/whop/access, POST /api/whop/checkout (creates checkout config), POST /api/whop/verify (server-verifies payment via Whop payments list)
+- PremiumProvider wraps whole app; PremiumGate wraps each premium page; Shell shows lock icon on locked nav items
+- /payment-success page: retries verify up to 5x with 2s delay (Whop webhook latency)

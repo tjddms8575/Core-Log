@@ -1,4 +1,4 @@
-import { pgTable, serial, varchar, text, jsonb, timestamp, unique } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, text, jsonb, timestamp, boolean } from "drizzle-orm/pg-core";
 
 export const instructorProfileTable = pgTable("instructor_profile", {
   id: serial("id").primaryKey(),
@@ -14,4 +14,7 @@ export const instructorProfileTable = pgTable("instructor_profile", {
   specialties: text("specialties").array().notNull().default([]),
   certifications: jsonb("certifications").notNull().default([]),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  // Premium access via Whop one-time purchase
+  premiumUnlocked: boolean("premium_unlocked").notNull().default(false),
+  whopMembershipId: text("whop_membership_id"),
 });
