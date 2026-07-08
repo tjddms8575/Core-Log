@@ -248,7 +248,7 @@ function SortableExerciseItem({ exercise, category, onUpdate, onRemove }: Sortab
           </Button>
         </div>
 
-        {/* Reps / Sets / Duration */}
+        {/* Reps / Sets */}
         <div className="flex gap-2">
           <div className="flex-1 flex items-center gap-2 bg-muted/50 rounded px-2">
             <span className="text-xs text-muted-foreground shrink-0 whitespace-nowrap">횟수</span>
@@ -270,17 +270,16 @@ function SortableExerciseItem({ exercise, category, onUpdate, onRemove }: Sortab
               placeholder="3"
             />
           </div>
-          <div className="flex-1 flex items-center gap-2 bg-muted/50 rounded px-2">
-            <span className="text-xs text-muted-foreground shrink-0 whitespace-nowrap">시간(초)</span>
-            <Input
-              type="number"
-              value={exercise.duration || ''}
-              onChange={(e) => onUpdate(exercise.id, 'duration', parseInt(e.target.value))}
-              className="h-7 bg-transparent border-0 px-1 text-sm focus-visible:ring-0"
-              placeholder="60"
-            />
-          </div>
         </div>
+
+        {/* Cueing */}
+        <textarea
+          value={exercise.cue || ''}
+          onChange={(e) => onUpdate(exercise.id, 'cue', e.target.value)}
+          placeholder="큐잉 메모 (예: 복부를 끌어당기며 척추 신장, 어깨 내리기...)"
+          rows={2}
+          className="w-full text-xs text-muted-foreground bg-muted/30 border border-border/50 rounded-md px-3 py-2 resize-none focus:outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground/40"
+        />
 
         {/* Apparatus toggle */}
         <button
