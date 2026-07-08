@@ -6,10 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Exercise } from './exercise';
+import type { SequenceInputCategory } from './sequenceInputCategory';
 
 export interface SequenceInput {
   title: string;
   description?: string;
+  category?: SequenceInputCategory;
+  tags?: string[];
+  contraindications?: string[];
   equipment?: string[];
   targetMuscles?: string[];
   durationMinutes?: number;

@@ -6,12 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Exercise } from './exercise';
+import type { SequenceCategory } from './sequenceCategory';
 
 export interface Sequence {
   id: number;
   title: string;
   /** @nullable */
   description?: string | null;
+  /** Sequence category */
+  category?: SequenceCategory;
+  /** Searchable tags e.g. ["둔근", "코어"] */
+  tags?: string[];
+  /** Conditions that contraindicate this sequence e.g. ["허리디스크"] */
+  contraindications?: string[];
   /** e.g. ["reformer", "cadillac", "barrel"] */
   equipment?: string[];
   /** e.g. ["core", "lower-body"] */

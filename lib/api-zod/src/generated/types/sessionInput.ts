@@ -17,5 +17,6 @@ export interface SessionInput {
   endTime: string;
   status?: SessionInputStatus;
   isDeducted?: boolean;
+  feedbackText?: string;
   notes?: string;
 }

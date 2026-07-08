@@ -11,6 +11,7 @@ export const sessionsTable = pgTable("sessions", {
   endTime: text("end_time").notNull(),
   status: text("status").notNull().default("scheduled"), // scheduled | completed | noshow | cancelled
   isDeducted: boolean("is_deducted").notNull().default(false),
+  feedbackText: text("feedback_text"),
   notes: text("notes"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

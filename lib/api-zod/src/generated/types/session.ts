@@ -21,6 +21,11 @@ export interface Session {
   endTime: string;
   status: SessionStatus;
   isDeducted?: boolean;
+  /**
+     * Session feedback text (e.g. from STT)
+     * @nullable
+     */
+  feedbackText?: string | null;
   /** @nullable */
   notes?: string | null;
   createdAt: string;

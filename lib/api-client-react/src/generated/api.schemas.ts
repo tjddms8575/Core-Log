@@ -86,6 +86,11 @@ export interface Session {
   endTime: string;
   status: SessionStatus;
   isDeducted?: boolean;
+  /**
+     * Session feedback text (e.g. from STT)
+     * @nullable
+     */
+  feedbackText?: string | null;
   /** @nullable */
   notes?: string | null;
   createdAt: string;
@@ -127,6 +132,7 @@ export interface SessionInput {
   endTime: string;
   status?: SessionInputStatus;
   isDeducted?: boolean;
+  feedbackText?: string;
   notes?: string;
 }
 
@@ -157,6 +163,7 @@ export interface SessionUpdate {
   endTime?: string;
   status?: SessionUpdateStatus;
   isDeducted?: boolean;
+  feedbackText?: string;
   notes?: string;
 }
 
@@ -194,11 +201,29 @@ export interface Exercise {
   order?: number;
 }
 
+/**
+ * Sequence category
+ */
+export type SequenceCategory = typeof SequenceCategory[keyof typeof SequenceCategory];
+
+
+export const SequenceCategory = {
+  classic: 'classic',
+  modern: 'modern',
+  rehab: 'rehab',
+} as const;
+
 export interface Sequence {
   id: number;
   title: string;
   /** @nullable */
   description?: string | null;
+  /** Sequence category */
+  category?: SequenceCategory;
+  /** Searchable tags e.g. ["둔근", "코어"] */
+  tags?: string[];
+  /** Conditions that contraindicate this sequence e.g. ["허리디스크"] */
+  contraindications?: string[];
   /** e.g. ["reformer", "cadillac", "barrel"] */
   equipment?: string[];
   /** e.g. ["core", "lower-body"] */
@@ -210,18 +235,42 @@ export interface Sequence {
   updatedAt?: string;
 }
 
+export type SequenceInputCategory = typeof SequenceInputCategory[keyof typeof SequenceInputCategory];
+
+
+export const SequenceInputCategory = {
+  classic: 'classic',
+  modern: 'modern',
+  rehab: 'rehab',
+} as const;
+
 export interface SequenceInput {
   title: string;
   description?: string;
+  category?: SequenceInputCategory;
+  tags?: string[];
+  contraindications?: string[];
   equipment?: string[];
   targetMuscles?: string[];
   durationMinutes?: number;
   exercises?: Exercise[];
 }
 
+export type SequenceUpdateCategory = typeof SequenceUpdateCategory[keyof typeof SequenceUpdateCategory];
+
+
+export const SequenceUpdateCategory = {
+  classic: 'classic',
+  modern: 'modern',
+  rehab: 'rehab',
+} as const;
+
 export interface SequenceUpdate {
   title?: string;
   description?: string;
+  category?: SequenceUpdateCategory;
+  tags?: string[];
+  contraindications?: string[];
   equipment?: string[];
   targetMuscles?: string[];
   durationMinutes?: number;
@@ -400,7 +449,17 @@ memberId?: number;
 export type ListSequencesParams = {
 equipment?: string;
 targetMuscle?: string;
+category?: ListSequencesCategory;
 };
+
+export type ListSequencesCategory = typeof ListSequencesCategory[keyof typeof ListSequencesCategory];
+
+
+export const ListSequencesCategory = {
+  classic: 'classic',
+  modern: 'modern',
+  rehab: 'rehab',
+} as const;
 
 export type ListSoapNotesParams = {
 memberId?: number;

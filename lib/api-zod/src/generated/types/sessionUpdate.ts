@@ -17,5 +17,6 @@ export interface SessionUpdate {
   endTime?: string;
   status?: SessionUpdateStatus;
   isDeducted?: boolean;
+  feedbackText?: string;
   notes?: string;
 }

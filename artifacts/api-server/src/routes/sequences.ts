@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { sequencesTable } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 const router = Router();
 
@@ -10,6 +10,9 @@ function formatSequence(s: typeof sequencesTable.$inferSelect) {
     id: s.id,
     title: s.title,
     description: s.description,
+    category: s.category ?? "classic",
+    tags: s.tags ?? [],
+    contraindications: s.contraindications ?? [],
     equipment: s.equipment ?? [],
     targetMuscles: s.targetMuscles ?? [],
     durationMinutes: s.durationMinutes,
@@ -21,7 +24,7 @@ function formatSequence(s: typeof sequencesTable.$inferSelect) {
 
 // List sequences
 router.get("/sequences", async (req, res) => {
-  const { equipment, targetMuscle } = req.query;
+  const { equipment, targetMuscle, category } = req.query;
   let rows = await db.select().from(sequencesTable).orderBy(sequencesTable.createdAt);
 
   if (equipment) {
@@ -30,12 +33,15 @@ router.get("/sequences", async (req, res) => {
   if (targetMuscle) {
     rows = rows.filter((r) => r.targetMuscles?.includes(targetMuscle as string));
   }
+  if (category) {
+    rows = rows.filter((r) => r.category === category);
+  }
   res.json(rows.map(formatSequence));
 });
 
 // Create sequence
 router.post("/sequences", async (req, res) => {
-  const { title, description, equipment, targetMuscles, durationMinutes, exercises } = req.body;
+  const { title, description, category, tags, contraindications, equipment, targetMuscles, durationMinutes, exercises } = req.body;
   if (!title) {
     res.status(400).json({ error: "title is required" });
     return;
@@ -45,6 +51,9 @@ router.post("/sequences", async (req, res) => {
     .values({
       title,
       description: description ?? null,
+      category: category ?? "classic",
+      tags: tags ?? [],
+      contraindications: contraindications ?? [],
       equipment: equipment ?? [],
       targetMuscles: targetMuscles ?? [],
       durationMinutes: durationMinutes ?? null,
@@ -68,10 +77,13 @@ router.get("/sequences/:id", async (req, res) => {
 // Update sequence
 router.patch("/sequences/:id", async (req, res) => {
   const id = parseInt(req.params.id);
-  const { title, description, equipment, targetMuscles, durationMinutes, exercises } = req.body;
+  const { title, description, category, tags, contraindications, equipment, targetMuscles, durationMinutes, exercises } = req.body;
   const updates: Record<string, unknown> = { updatedAt: new Date() };
   if (title !== undefined) updates.title = title;
   if (description !== undefined) updates.description = description;
+  if (category !== undefined) updates.category = category;
+  if (tags !== undefined) updates.tags = tags;
+  if (contraindications !== undefined) updates.contraindications = contraindications;
   if (equipment !== undefined) updates.equipment = equipment;
   if (targetMuscles !== undefined) updates.targetMuscles = targetMuscles;
   if (durationMinutes !== undefined) updates.durationMinutes = durationMinutes;

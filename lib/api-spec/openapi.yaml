@@ -306,6 +306,11 @@ paths:
           in: query
           schema:
             type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [classic, modern, rehab]
       responses:
         "200":
           description: List of sequences
@@ -825,6 +830,9 @@ components:
           enum: [scheduled, completed, noshow, cancelled]
         isDeducted:
           type: boolean
+        feedbackText:
+          type: ["string", "null"]
+          description: Session feedback text (e.g. from STT)
         notes:
           type: ["string", "null"]
         createdAt:
@@ -850,6 +858,8 @@ components:
           enum: [scheduled, completed, noshow, cancelled]
         isDeducted:
           type: boolean
+        feedbackText:
+          type: string
         notes:
           type: string
 
@@ -872,6 +882,8 @@ components:
           enum: [scheduled, completed, noshow, cancelled]
         isDeducted:
           type: boolean
+        feedbackText:
+          type: string
         notes:
           type: string
 
@@ -919,6 +931,20 @@ components:
           type: string
         description:
           type: ["string", "null"]
+        category:
+          type: string
+          enum: [classic, modern, rehab]
+          description: Sequence category
+        tags:
+          type: array
+          items:
+            type: string
+          description: Searchable tags e.g. ["둔근", "코어"]
+        contraindications:
+          type: array
+          items:
+            type: string
+          description: Conditions that contraindicate this sequence e.g. ["허리디스크"]
         equipment:
           type: array
           items:
@@ -948,6 +974,17 @@ components:
           type: string
         description:
           type: string
+        category:
+          type: string
+          enum: [classic, modern, rehab]
+        tags:
+          type: array
+          items:
+            type: string
+        contraindications:
+          type: array
+          items:
+            type: string
         equipment:
           type: array
           items:
@@ -970,6 +1007,17 @@ components:
           type: string
         description:
           type: string
+        category:
+          type: string
+          enum: [classic, modern, rehab]
+        tags:
+          type: array
+          items:
+            type: string
+        contraindications:
+          type: array
+          items:
+            type: string
         equipment:
           type: array
           items:

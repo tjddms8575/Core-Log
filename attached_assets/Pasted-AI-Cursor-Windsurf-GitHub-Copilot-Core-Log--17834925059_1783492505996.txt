@@ -1,0 +1,66 @@
+AI 코딩 보조 툴(Cursor, Windsurf, GitHub Copilot 등)이나 챗봇에 바로 복사하여 붙여넣을 수 있도록, 기획하신 '코어로그(Core Log)'의 전체 내용을 '바이브코딩용 프롬프트(시스템 지시문)' 형태로 정리해 드립니다.
+
+개발을 시작할 때, 아래의 마크다운 텍스트를 복사하여 AI에게 "아래 기획서를 바탕으로 프로젝트 초기 세팅과 데이터베이스 스키마를 작성해 줘"라고 명령하시면 됩니다.
+
+---
+
+## 🎯 프로젝트 개요 (Project Overview)
+
+* **프로젝트명:** 코어로그 (Core Log)
+* **서비스 목적:** 필라테스 강사들의 수업 시퀀스 설계, 스케줄/회원 관리, 재활 기록, 정산을 한 곳에서 해결하는 올인원 워크스페이스 웹 애플리케이션
+* **핵심 철학:** 타이핑 최소화, 완벽한 시각화, 현장 강사의 번거로움 제로(Zero)
+
+## 🛠️ 기술 스택 (Tech Stack)
+
+* **프론트엔드:** Next.js (App Router 기반), React, TypeScript, Tailwind CSS
+* **백엔드/DB:** Supabase (PostgreSQL, 인증, 스토리지)
+* **상태 관리:** Zustand (또는 React Context)
+* **주요 라이브러리:**
+* **드래그 앤 드롭:** `@dnd-kit/core`
+* **드로잉 캔버스:** `@excalidraw/excalidraw`
+* **체형 비교 오버레이:** `react-compare-slider`
+* **음성 인식 (STT):** OpenAI Whisper API (또는 Web Speech API)
+* **캘린더:** `react-big-calendar` 또는 `fullcalendar`
+
+## 🗄️ 데이터베이스 스키마 핵심 구조 (Database Entities)
+
+* **Users (강사):** id, name, email, role, created_at
+* **Members (회원):** id, instructor_id, name, phone, conditions (주의 질환 배열), remaining_tickets
+* **Tickets (수강권):** id, member_id, type (1:1/Group), total_count, price_per_session
+* **Sessions (수업/스케줄):** id, member_id, start_time, end_time, status (예약/출석/결석/노쇼), sequence_data (JSON), feedback_text
+* **SequenceBlocks (동작 라이브러리):** id, category (클래식/모던/재활), title, tags, props (소도구), target_muscle, contraindications (금기 질환)
+* **Routines (내 루틴):** id, instructor_id, title, sequence_array (저장된 블록 모음)
+
+## 🚀 4대 핵심 기능 및 구현 요구사항 (Core Features)
+
+### 1. 하이브리드 시퀀스 플래너 (Drag & Drop Sequence)
+
+* **기능 설명:** 수업 노트를 작성할 때 타이핑 대신 우측 라이브러리에서 동작 블록을 끌어와 조립하는 기능
+* **UI 구성:** 화면 좌측은 '오늘의 수업 시퀀스 보드', 우측은 '동작 라이브러리 패널'
+* **클래식 탭:** 미리 세팅된 오리지널 오더(매트/리포머)를 불러오고, 제외할 동작만 체크 해제(Minus 방식)
+* **모던 탭:** 태그 검색(#캐딜락, #둔근)으로 동작을 찾고, [+소도구] 버튼으로 폼롤러/보수 등 아이콘 추가
+* **워크샵/재활 탭:** 원인-평가-솔루션으로 묶인 재활 프로토콜 블록 불러오기 기능
+
+### 2. 회원 안전 알림 (Safety Alert System)
+
+* **기능 설명:** 강사가 회원에게 위험한 동작을 배정하는 것을 방지하는 충돌 감지 로직
+* **구현 로직:** 현재 선택된 Session의 Member가 가진 `conditions` (예: 허리 디스크)와 드래그 앤 드롭하려는 SequenceBlock의 `contraindications` (예: 굴곡 금지)를 교차 검증
+* **UI 액션:** 충돌 발생 시 "⚠️ 해당 동작은 회원의 [주의 질환]과 충돌합니다. 추가하시겠습니까?" 경고 모달 노출
+
+### 3. CRM & 비주얼 체형 분석 (Visual CRM)
+
+* **기능 설명:** 회원 프로필 내에서 직관적인 신체 변화 확인 및 메모
+* **체형 뷰어:** `react-compare-slider`를 활용하여 Before/After 사진 오버레이 및 스와이프 비교 구현, Grid(격자) 토글 버튼 추가
+* **인앱 드로잉:** 노트 영역 내에 Excalidraw를 삽입하여 스마트폰 터치로 졸라맨(스틱맨) 및 동작 시각화 메모 저장 지원
+
+### 4. 원터치 오토메이션 (Automation & STT)
+
+* **출석 자동화:** Session 상태를 '출석'으로 변경 시 DB 트랜잭션을 통해 Member의 `remaining_tickets` 1회 차감 로직 실행, 동시에 이번 달 예상 급여(단가)에 자동 합산
+* **스케줄 관리:** 캘린더 뷰에서 개인/그룹/노쇼 색상 구분 적용, 주간 스케줄 복사(Copy to next week) 기능 구현
+* **AI STT 피드백:** 마이크 아이콘 클릭 시 녹음 시작, 종료 시 Whisper API로 텍스트 변환 후 Session의 `feedback_text` 필드에 자동 입력
+
+## 🎨 UI/UX 디자인 가이드
+
+* **컨셉:** 전문적이고 깔끔한 대시보드 형태, 텍스트보다 시각적 요소(아이콘, 색상 뱃지, 블록)를 최우선으로 배치
+* **반응형:** 모바일(태블릿) 사용이 압도적으로 많으므로 모바일 퍼스트(Mobile-first)로 레이아웃 설계 필수
+* **조작감:** 모바일 환경에서 Drag & Drop이 끊기지 않고 부드럽게 작동하도록 Touch Sensor 최적화 필수

@@ -162,6 +162,7 @@ export const GetMemberSessionSummaryResponse = zod.object({
   "endTime": zod.string(),
   "status": zod.enum(['scheduled', 'completed', 'noshow', 'cancelled']),
   "isDeducted": zod.boolean().optional(),
+  "feedbackText": zod.string().nullish().describe('Session feedback text (e.g. from STT)'),
   "notes": zod.string().nullish(),
   "createdAt": zod.string()
 })).optional()
@@ -188,6 +189,7 @@ export const ListSessionsResponseItem = zod.object({
   "endTime": zod.string(),
   "status": zod.enum(['scheduled', 'completed', 'noshow', 'cancelled']),
   "isDeducted": zod.boolean().optional(),
+  "feedbackText": zod.string().nullish().describe('Session feedback text (e.g. from STT)'),
   "notes": zod.string().nullish(),
   "createdAt": zod.string()
 })
@@ -205,6 +207,7 @@ export const CreateSessionBody = zod.object({
   "endTime": zod.string(),
   "status": zod.enum(['scheduled', 'completed', 'noshow', 'cancelled']).optional(),
   "isDeducted": zod.boolean().optional(),
+  "feedbackText": zod.string().optional(),
   "notes": zod.string().optional()
 })
 
@@ -219,6 +222,7 @@ export const CreateSessionResponse = zod.object({
   "endTime": zod.string(),
   "status": zod.enum(['scheduled', 'completed', 'noshow', 'cancelled']),
   "isDeducted": zod.boolean().optional(),
+  "feedbackText": zod.string().nullish().describe('Session feedback text (e.g. from STT)'),
   "notes": zod.string().nullish(),
   "createdAt": zod.string()
 })
@@ -242,6 +246,7 @@ export const GetSessionResponse = zod.object({
   "endTime": zod.string(),
   "status": zod.enum(['scheduled', 'completed', 'noshow', 'cancelled']),
   "isDeducted": zod.boolean().optional(),
+  "feedbackText": zod.string().nullish().describe('Session feedback text (e.g. from STT)'),
   "notes": zod.string().nullish(),
   "createdAt": zod.string()
 })
@@ -262,6 +267,7 @@ export const UpdateSessionBody = zod.object({
   "endTime": zod.string().optional(),
   "status": zod.enum(['scheduled', 'completed', 'noshow', 'cancelled']).optional(),
   "isDeducted": zod.boolean().optional(),
+  "feedbackText": zod.string().optional(),
   "notes": zod.string().optional()
 })
 
@@ -276,6 +282,7 @@ export const UpdateSessionResponse = zod.object({
   "endTime": zod.string(),
   "status": zod.enum(['scheduled', 'completed', 'noshow', 'cancelled']),
   "isDeducted": zod.boolean().optional(),
+  "feedbackText": zod.string().nullish().describe('Session feedback text (e.g. from STT)'),
   "notes": zod.string().nullish(),
   "createdAt": zod.string()
 })
@@ -310,6 +317,7 @@ export const CopyWeekSessionsResponseItem = zod.object({
   "endTime": zod.string(),
   "status": zod.enum(['scheduled', 'completed', 'noshow', 'cancelled']),
   "isDeducted": zod.boolean().optional(),
+  "feedbackText": zod.string().nullish().describe('Session feedback text (e.g. from STT)'),
   "notes": zod.string().nullish(),
   "createdAt": zod.string()
 })
@@ -321,13 +329,17 @@ export const CopyWeekSessionsResponse = zod.array(CopyWeekSessionsResponseItem)
  */
 export const ListSequencesQueryParams = zod.object({
   "equipment": zod.coerce.string().optional(),
-  "targetMuscle": zod.coerce.string().optional()
+  "targetMuscle": zod.coerce.string().optional(),
+  "category": zod.enum(['classic', 'modern', 'rehab']).optional()
 })
 
 export const ListSequencesResponseItem = zod.object({
   "id": zod.number(),
   "title": zod.string(),
   "description": zod.string().nullish(),
+  "category": zod.enum(['classic', 'modern', 'rehab']).optional().describe('Sequence category'),
+  "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
+  "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
   "targetMuscles": zod.array(zod.string()).optional().describe('e.g. [\"core\", \"lower-body\"]'),
   "durationMinutes": zod.number().nullish(),
@@ -353,6 +365,9 @@ export const ListSequencesResponse = zod.array(ListSequencesResponseItem)
 export const CreateSequenceBody = zod.object({
   "title": zod.string(),
   "description": zod.string().optional(),
+  "category": zod.enum(['classic', 'modern', 'rehab']).optional(),
+  "tags": zod.array(zod.string()).optional(),
+  "contraindications": zod.array(zod.string()).optional(),
   "equipment": zod.array(zod.string()).optional(),
   "targetMuscles": zod.array(zod.string()).optional(),
   "durationMinutes": zod.number().optional(),
@@ -372,6 +387,9 @@ export const CreateSequenceResponse = zod.object({
   "id": zod.number(),
   "title": zod.string(),
   "description": zod.string().nullish(),
+  "category": zod.enum(['classic', 'modern', 'rehab']).optional().describe('Sequence category'),
+  "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
+  "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
   "targetMuscles": zod.array(zod.string()).optional().describe('e.g. [\"core\", \"lower-body\"]'),
   "durationMinutes": zod.number().nullish(),
@@ -401,6 +419,9 @@ export const GetSequenceResponse = zod.object({
   "id": zod.number(),
   "title": zod.string(),
   "description": zod.string().nullish(),
+  "category": zod.enum(['classic', 'modern', 'rehab']).optional().describe('Sequence category'),
+  "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
+  "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
   "targetMuscles": zod.array(zod.string()).optional().describe('e.g. [\"core\", \"lower-body\"]'),
   "durationMinutes": zod.number().nullish(),
@@ -429,6 +450,9 @@ export const UpdateSequenceParams = zod.object({
 export const UpdateSequenceBody = zod.object({
   "title": zod.string().optional(),
   "description": zod.string().optional(),
+  "category": zod.enum(['classic', 'modern', 'rehab']).optional(),
+  "tags": zod.array(zod.string()).optional(),
+  "contraindications": zod.array(zod.string()).optional(),
   "equipment": zod.array(zod.string()).optional(),
   "targetMuscles": zod.array(zod.string()).optional(),
   "durationMinutes": zod.number().optional(),
@@ -448,6 +472,9 @@ export const UpdateSequenceResponse = zod.object({
   "id": zod.number(),
   "title": zod.string(),
   "description": zod.string().nullish(),
+  "category": zod.enum(['classic', 'modern', 'rehab']).optional().describe('Sequence category'),
+  "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
+  "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
   "targetMuscles": zod.array(zod.string()).optional().describe('e.g. [\"core\", \"lower-body\"]'),
   "durationMinutes": zod.number().nullish(),
@@ -775,6 +802,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "endTime": zod.string(),
   "status": zod.enum(['scheduled', 'completed', 'noshow', 'cancelled']),
   "isDeducted": zod.boolean().optional(),
+  "feedbackText": zod.string().nullish().describe('Session feedback text (e.g. from STT)'),
   "notes": zod.string().nullish(),
   "createdAt": zod.string()
 })).optional(),

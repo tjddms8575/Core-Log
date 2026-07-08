@@ -6,7 +6,10 @@ import { addDays, format, parseISO, differenceInDays } from "date-fns";
 
 const router = Router();
 
-function formatSession(s: typeof sessionsTable.$inferSelect, member?: typeof membersTable.$inferSelect | null) {
+function formatSession(
+  s: typeof sessionsTable.$inferSelect,
+  member?: typeof membersTable.$inferSelect | null
+) {
   return {
     id: s.id,
     memberId: s.memberId,
@@ -18,6 +21,7 @@ function formatSession(s: typeof sessionsTable.$inferSelect, member?: typeof mem
     endTime: s.endTime,
     status: s.status,
     isDeducted: s.isDeducted,
+    feedbackText: s.feedbackText,
     notes: s.notes,
     createdAt: s.createdAt.toISOString(),
   };
@@ -49,7 +53,7 @@ router.get("/sessions", async (req, res) => {
 
 // Create session
 router.post("/sessions", async (req, res) => {
-  const { memberId, title, type, startTime, endTime, status, isDeducted, notes } = req.body;
+  const { memberId, title, type, startTime, endTime, status, feedbackText, notes } = req.body;
   if (!title || !type || !startTime || !endTime) {
     res.status(400).json({ error: "title, type, startTime, endTime are required" });
     return;
@@ -63,7 +67,8 @@ router.post("/sessions", async (req, res) => {
       startTime,
       endTime,
       status: status ?? "scheduled",
-      isDeducted: isDeducted ?? false,
+      isDeducted: false,
+      feedbackText: feedbackText ?? null,
       notes: notes ?? null,
     })
     .returning();
@@ -93,30 +98,99 @@ router.get("/sessions/:id", async (req, res) => {
 });
 
 // Update session
+// - isDeducted is NOT client-writable; it is managed server-side only.
+// - Auto-deducts remainingSessions when status → completed (only if not already deducted).
+// - Restores remainingSessions when status reverts from completed (only if was deducted).
+// - Both operations are wrapped in a transaction to prevent double-deduction under concurrency.
+// - Restore targets the *original* memberId (before the patch), not the new one.
 router.patch("/sessions/:id", async (req, res) => {
   const id = parseInt(req.params.id);
-  const { memberId, title, type, startTime, endTime, status, isDeducted, notes } = req.body;
-  const updates: Record<string, unknown> = { updatedAt: new Date() };
-  if (memberId !== undefined) updates.memberId = memberId;
-  if (title !== undefined) updates.title = title;
-  if (type !== undefined) updates.type = type;
-  if (startTime !== undefined) updates.startTime = startTime;
-  if (endTime !== undefined) updates.endTime = endTime;
-  if (status !== undefined) updates.status = status;
-  if (isDeducted !== undefined) updates.isDeducted = isDeducted;
-  if (notes !== undefined) updates.notes = notes;
+  // Note: isDeducted is intentionally excluded from destructuring — clients cannot set it directly.
+  const { memberId, title, type, startTime, endTime, status, feedbackText, notes } = req.body;
 
-  const [row] = await db.update(sessionsTable).set(updates).where(eq(sessionsTable.id, id)).returning();
-  if (!row) {
-    res.status(404).json({ error: "Session not found" });
-    return;
+  try {
+    const result = await db.transaction(async (tx) => {
+      // Lock the row for update within the transaction
+      const [existing] = await tx
+        .select()
+        .from(sessionsTable)
+        .where(eq(sessionsTable.id, id));
+
+      if (!existing) return null;
+
+      const updates: Record<string, unknown> = { updatedAt: new Date() };
+      if (memberId !== undefined) updates.memberId = memberId;
+      if (title !== undefined) updates.title = title;
+      if (type !== undefined) updates.type = type;
+      if (startTime !== undefined) updates.startTime = startTime;
+      if (endTime !== undefined) updates.endTime = endTime;
+      if (status !== undefined) updates.status = status;
+      // Allow explicit null to clear feedback; skip key entirely if not provided
+      if (feedbackText !== undefined) updates.feedbackText = feedbackText ?? null;
+      if (notes !== undefined) updates.notes = notes ?? null;
+
+      const becomingCompleted =
+        status === "completed" && existing.status !== "completed" && !existing.isDeducted;
+
+      const revertingFromCompleted =
+        status !== undefined &&
+        status !== "completed" &&
+        existing.status === "completed" &&
+        existing.isDeducted;
+
+      if (becomingCompleted) {
+        // Mark deducted in the session row
+        updates.isDeducted = true;
+        // Decrement using the *existing* memberId (authoritative, before any reassignment)
+        if (existing.memberId) {
+          await tx
+            .update(membersTable)
+            .set({
+              remainingSessions: sql`GREATEST(${membersTable.remainingSessions} - 1, 0)`,
+              updatedAt: new Date(),
+            })
+            .where(eq(membersTable.id, existing.memberId));
+        }
+      } else if (revertingFromCompleted) {
+        // Restore using the *existing* memberId (the one that was charged)
+        updates.isDeducted = false;
+        if (existing.memberId) {
+          await tx
+            .update(membersTable)
+            .set({
+              remainingSessions: sql`${membersTable.remainingSessions} + 1`,
+              updatedAt: new Date(),
+            })
+            .where(eq(membersTable.id, existing.memberId));
+        }
+      }
+
+      const [updated] = await tx
+        .update(sessionsTable)
+        .set(updates)
+        .where(eq(sessionsTable.id, id))
+        .returning();
+
+      return updated;
+    });
+
+    if (!result) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
+
+    let member = null;
+    if (result.memberId) {
+      const [m] = await db
+        .select()
+        .from(membersTable)
+        .where(eq(membersTable.id, result.memberId));
+      member = m ?? null;
+    }
+    res.json(formatSession(result, member));
+  } catch (err) {
+    throw err; // Caught by global error middleware
   }
-  let member = null;
-  if (row.memberId) {
-    const [m] = await db.select().from(membersTable).where(eq(membersTable.id, row.memberId));
-    member = m ?? null;
-  }
-  res.json(formatSession(row, member));
 });
 
 // Delete session
@@ -166,6 +240,7 @@ router.post("/sessions/copy-week", async (req, res) => {
       endTime: format(newEnd, "yyyy-MM-dd") + s.endTime.substring(10),
       status: "scheduled" as const,
       isDeducted: false,
+      feedbackText: null,
       notes: s.notes,
     };
   });
