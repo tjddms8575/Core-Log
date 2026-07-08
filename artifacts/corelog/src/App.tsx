@@ -7,6 +7,8 @@ import { Schedule } from '@/pages/Schedule';
 import { Sequences } from '@/pages/Sequences';
 import { SequenceDetail } from '@/pages/SequenceDetail';
 import { Pay } from '@/pages/Pay';
+import { Portfolio } from '@/pages/Portfolio';
+import { Resume } from '@/pages/Resume';
 import { Route, Switch, Router as WouterRouter } from 'wouter';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
@@ -25,6 +27,8 @@ function Router() {
       <Route path="/sequences" component={Sequences} />
       <Route path="/sequences/:id" component={SequenceDetail} />
       <Route path="/pay" component={Pay} />
+      <Route path="/portfolio" component={Portfolio} />
+      <Route path="/resume" component={Resume} />
       <Route component={NotFound} />
     </Switch>
   );

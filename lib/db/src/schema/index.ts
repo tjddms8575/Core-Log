@@ -4,3 +4,6 @@ export * from "./sequences";
 export * from "./soap-notes";
 export * from "./body-assessments";
 export * from "./pay-settings";
+export * from "./instructor-profile";
+export * from "./career-history";
+export * from "./workshops";
