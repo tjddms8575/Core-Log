@@ -283,6 +283,8 @@ export interface Sequence {
   contraindications?: string[];
   /** e.g. ["reformer", "cadillac", "barrel"] */
   equipment?: string[];
+  /** Small props e.g. ["짐볼", "밴드", "폼롤러"] */
+  smallEquipment?: string[];
   /** e.g. ["core", "lower-body"] */
   targetMuscles?: string[];
   /** @nullable */
@@ -317,6 +319,7 @@ export interface SequenceInput {
   tags?: string[];
   contraindications?: string[];
   equipment?: string[];
+  smallEquipment?: string[];
   targetMuscles?: string[];
   durationMinutes?: number;
   exercises?: Exercise[];
@@ -347,6 +350,7 @@ export interface SequenceUpdate {
   tags?: string[];
   contraindications?: string[];
   equipment?: string[];
+  smallEquipment?: string[];
   targetMuscles?: string[];
   durationMinutes?: number;
   exercises?: Exercise[];

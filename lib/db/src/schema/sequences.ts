@@ -7,6 +7,7 @@ export const sequencesTable = pgTable("sequences", {
   title: text("title").notNull(),
   description: text("description"),
   equipment: text("equipment").array().notNull().default([]),
+  smallEquipment: text("small_equipment").array().notNull().default([]),
   targetMuscles: text("target_muscles").array().notNull().default([]),
   durationMinutes: integer("duration_minutes"),
   category: text("category").notNull().default("classic"), // classic | modern | rehab

@@ -1127,6 +1127,11 @@ components:
           items:
             type: string
           description: e.g. ["reformer", "cadillac", "barrel"]
+        smallEquipment:
+          type: array
+          items:
+            type: string
+          description: Small props e.g. ["짐볼", "밴드", "폼롤러"]
         targetMuscles:
           type: array
           items:
@@ -1169,6 +1174,10 @@ components:
           type: array
           items:
             type: string
+        smallEquipment:
+          type: array
+          items:
+            type: string
         targetMuscles:
           type: array
           items:
@@ -1202,6 +1211,10 @@ components:
           items:
             type: string
         equipment:
+          type: array
+          items:
+            type: string
+        smallEquipment:
           type: array
           items:
             type: string

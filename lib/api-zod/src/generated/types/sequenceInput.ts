@@ -17,6 +17,7 @@ export interface SequenceInput {
   tags?: string[];
   contraindications?: string[];
   equipment?: string[];
+  smallEquipment?: string[];
   targetMuscles?: string[];
   durationMinutes?: number;
   exercises?: Exercise[];

@@ -15,6 +15,7 @@ function formatSequence(s: typeof sequencesTable.$inferSelect) {
     tags: s.tags ?? [],
     contraindications: s.contraindications ?? [],
     equipment: s.equipment ?? [],
+    smallEquipment: s.smallEquipment ?? [],
     targetMuscles: s.targetMuscles ?? [],
     durationMinutes: s.durationMinutes,
     exercises: (s.exercises as unknown[]) ?? [],
@@ -39,7 +40,7 @@ router.get("/sequences", async (req, res) => {
 
 // Create sequence
 router.post("/sequences", async (req, res) => {
-  const { title, description, category, sessionType, tags, contraindications, equipment, targetMuscles, durationMinutes, exercises } = req.body;
+  const { title, description, category, sessionType, tags, contraindications, equipment, smallEquipment, targetMuscles, durationMinutes, exercises } = req.body;
   if (!title) {
     res.status(400).json({ error: "title is required" });
     return;
@@ -54,6 +55,7 @@ router.post("/sequences", async (req, res) => {
       tags: tags ?? [],
       contraindications: contraindications ?? [],
       equipment: equipment ?? [],
+      smallEquipment: smallEquipment ?? [],
       targetMuscles: targetMuscles ?? [],
       durationMinutes: durationMinutes ?? null,
       exercises: exercises ?? [],
@@ -73,7 +75,7 @@ router.get("/sequences/:id", async (req, res) => {
 // Update sequence
 router.patch("/sequences/:id", async (req, res) => {
   const id = parseInt(req.params.id);
-  const { title, description, category, sessionType, tags, contraindications, equipment, targetMuscles, durationMinutes, exercises } = req.body;
+  const { title, description, category, sessionType, tags, contraindications, equipment, smallEquipment, targetMuscles, durationMinutes, exercises } = req.body;
   const updates: Record<string, unknown> = { updatedAt: new Date() };
   if (title !== undefined) updates.title = title;
   if (description !== undefined) updates.description = description;
@@ -82,6 +84,7 @@ router.patch("/sequences/:id", async (req, res) => {
   if (tags !== undefined) updates.tags = tags;
   if (contraindications !== undefined) updates.contraindications = contraindications;
   if (equipment !== undefined) updates.equipment = equipment;
+  if (smallEquipment !== undefined) updates.smallEquipment = smallEquipment;
   if (targetMuscles !== undefined) updates.targetMuscles = targetMuscles;
   if (durationMinutes !== undefined) updates.durationMinutes = durationMinutes;
   if (exercises !== undefined) updates.exercises = exercises;

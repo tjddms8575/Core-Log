@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Save, GripVertical, Plus, Trash2, AlertTriangle, X, Users, User } from 'lucide-react';
+import { ArrowLeft, Save, GripVertical, Plus, Trash2, AlertTriangle, X, Users, User, Package } from 'lucide-react';
 import { Link } from 'wouter';
 import {
   DndContext,
@@ -56,10 +56,12 @@ function TagInput({
   values,
   onChange,
   placeholder,
+  badgeClassName,
 }: {
   values: string[];
   onChange: (v: string[]) => void;
   placeholder?: string;
+  badgeClassName?: string;
 }) {
   const [input, setInput] = useState('');
 
@@ -72,7 +74,7 @@ function TagInput({
   return (
     <div className="flex flex-wrap gap-1.5 border rounded-lg p-2 min-h-[42px] bg-background focus-within:ring-2 focus-within:ring-ring">
       {values.map((v) => (
-        <Badge key={v} variant="secondary" className="gap-1 pr-1 text-xs">
+        <Badge key={v} variant="secondary" className={`gap-1 pr-1 text-xs ${badgeClassName ?? ''}`}>
           {v}
           <button type="button" onClick={() => onChange(values.filter((x) => x !== v))} className="hover:text-destructive ml-0.5">
             <X className="w-3 h-3" />
@@ -313,6 +315,7 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
   const [category, setCategory] = useState<SequenceCategory>('classic');
   const [sessionType, setSessionType] = useState<SessionType>('individual');
   const [tags, setTags] = useState<string[]>([]);
+  const [smallEquipment, setSmallEquipment] = useState<string[]>([]);
   const [contraindications, setContraindications] = useState<string[]>([]);
   const [exercises, setExercises] = useState<any[]>([]);
 
@@ -323,6 +326,7 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
       setCategory((sequence.category as SequenceCategory) || 'classic');
       setSessionType((sequence.sessionType as SessionType) || 'individual');
       setTags(sequence.tags ?? []);
+      setSmallEquipment((sequence as any).smallEquipment ?? []);
       setContraindications(sequence.contraindications ?? []);
       setExercises(
         (sequence.exercises || []).map((e: any, i: number) => ({
@@ -383,6 +387,7 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
         category,
         sessionType,
         tags,
+        smallEquipment: smallEquipment as any,
         contraindications,
         exercises: exercises.map((e, i) => ({ ...e, order: i })),
       },
@@ -486,6 +491,26 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
                   태그 <span className="font-normal text-xs">(Enter 또는 쉼표로 추가)</span>
                 </label>
                 <TagInput values={tags} onChange={setTags} placeholder="#둔근 #코어 #캐딜락..." />
+              </div>
+
+              {/* Small Equipment */}
+              <div>
+                <label className="text-sm font-semibold mb-1.5 flex items-center gap-1.5">
+                  <Package className="w-4 h-4 text-violet-500" />
+                  소도구
+                  <span className="font-normal text-xs text-muted-foreground">(Enter 또는 쉼표로 추가)</span>
+                </label>
+                <TagInput
+                  values={smallEquipment}
+                  onChange={setSmallEquipment}
+                  placeholder="짐볼 밴드 폼롤러 링 미니볼..."
+                  badgeClassName="bg-violet-100 text-violet-700"
+                />
+                {smallEquipment.length > 0 && (
+                  <p className="text-xs text-muted-foreground mt-1.5">
+                    이 시퀀스는 소도구 {smallEquipment.length}가지를 사용합니다.
+                  </p>
+                )}
               </div>
 
               {/* Contraindications */}

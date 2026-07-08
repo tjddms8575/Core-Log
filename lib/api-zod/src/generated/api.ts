@@ -343,6 +343,7 @@ export const ListSequencesResponseItem = zod.object({
   "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
   "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
+  "smallEquipment": zod.array(zod.string()).optional().describe('Small props e.g. [\"짐볼\", \"밴드\", \"폼롤러\"]'),
   "targetMuscles": zod.array(zod.string()).optional().describe('e.g. [\"core\", \"lower-body\"]'),
   "durationMinutes": zod.number().nullish(),
   "exercises": zod.array(zod.object({
@@ -372,6 +373,7 @@ export const CreateSequenceBody = zod.object({
   "tags": zod.array(zod.string()).optional(),
   "contraindications": zod.array(zod.string()).optional(),
   "equipment": zod.array(zod.string()).optional(),
+  "smallEquipment": zod.array(zod.string()).optional(),
   "targetMuscles": zod.array(zod.string()).optional(),
   "durationMinutes": zod.number().optional(),
   "exercises": zod.array(zod.object({
@@ -395,6 +397,7 @@ export const CreateSequenceResponse = zod.object({
   "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
   "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
+  "smallEquipment": zod.array(zod.string()).optional().describe('Small props e.g. [\"짐볼\", \"밴드\", \"폼롤러\"]'),
   "targetMuscles": zod.array(zod.string()).optional().describe('e.g. [\"core\", \"lower-body\"]'),
   "durationMinutes": zod.number().nullish(),
   "exercises": zod.array(zod.object({
@@ -428,6 +431,7 @@ export const GetSequenceResponse = zod.object({
   "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
   "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
+  "smallEquipment": zod.array(zod.string()).optional().describe('Small props e.g. [\"짐볼\", \"밴드\", \"폼롤러\"]'),
   "targetMuscles": zod.array(zod.string()).optional().describe('e.g. [\"core\", \"lower-body\"]'),
   "durationMinutes": zod.number().nullish(),
   "exercises": zod.array(zod.object({
@@ -460,6 +464,7 @@ export const UpdateSequenceBody = zod.object({
   "tags": zod.array(zod.string()).optional(),
   "contraindications": zod.array(zod.string()).optional(),
   "equipment": zod.array(zod.string()).optional(),
+  "smallEquipment": zod.array(zod.string()).optional(),
   "targetMuscles": zod.array(zod.string()).optional(),
   "durationMinutes": zod.number().optional(),
   "exercises": zod.array(zod.object({
@@ -483,6 +488,7 @@ export const UpdateSequenceResponse = zod.object({
   "tags": zod.array(zod.string()).optional().describe('Searchable tags e.g. [\"둔근\", \"코어\"]'),
   "contraindications": zod.array(zod.string()).optional().describe('Conditions that contraindicate this sequence e.g. [\"허리디스크\"]'),
   "equipment": zod.array(zod.string()).optional().describe('e.g. [\"reformer\", \"cadillac\", \"barrel\"]'),
+  "smallEquipment": zod.array(zod.string()).optional().describe('Small props e.g. [\"짐볼\", \"밴드\", \"폼롤러\"]'),
   "targetMuscles": zod.array(zod.string()).optional().describe('e.g. [\"core\", \"lower-body\"]'),
   "durationMinutes": zod.number().nullish(),
   "exercises": zod.array(zod.object({
