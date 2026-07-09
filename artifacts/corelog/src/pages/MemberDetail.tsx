@@ -148,7 +148,7 @@ export function MemberDetail({ params }: { params: { id: string } }) {
               <TabsList className="grid w-full max-w-md grid-cols-2">
                 <TabsTrigger value="soap" className="gap-2">
                   <FileText className="w-4 h-4" />
-                  SOAP 노트
+                  특이사항
                 </TabsTrigger>
                 <TabsTrigger value="body" className="gap-2">
                   <ImageIcon className="w-4 h-4" />
