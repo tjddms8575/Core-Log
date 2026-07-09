@@ -30,6 +30,43 @@ export function Dashboard() {
             <p className="text-muted-foreground mt-2">기록이 모여 만들어낼 새로운 인사이트를 확인해 보세요.</p>
           </header>
 
+          {/* 오늘의 일정 — 최상단 */}
+          <Card className="shadow-sm border-border/50">
+            <CardHeader>
+              <CardTitle>오늘의 일정</CardTitle>
+              <CardDescription>오늘 예정된 세션입니다.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {summary.upcomingToday && summary.upcomingToday.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {summary.upcomingToday.map(session => (
+                    <div key={session.id} className="flex items-center gap-3 p-3 rounded-lg border border-border/50 hover:bg-muted/50 transition-colors">
+                      <div className="w-1.5 h-full min-h-[40px] rounded-full bg-primary flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium truncate text-sm">{session.title}</p>
+                        <div className="flex gap-2 items-center text-xs text-muted-foreground mt-0.5">
+                          <span>{new Date(session.startTime).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} ~ {new Date(session.endTime).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
+                          <span>•</span>
+                          <span>{session.type === 'private' ? '개인' : '그룹'}</span>
+                        </div>
+                      </div>
+                      {session.memberId && (
+                        <Link href={`/members/${session.memberId}`} className="text-xs text-primary font-medium px-2.5 py-1 rounded bg-primary/10 hover:bg-primary/20 transition-colors shrink-0">
+                          차트
+                        </Link>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-28 text-center text-muted-foreground">
+                  <CalendarCheck className="w-8 h-8 mb-3 opacity-20" />
+                  <p>오늘 예정된 일정이 없습니다.</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card className="shadow-sm border-border/50">
               <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
@@ -67,57 +104,23 @@ export function Dashboard() {
               </CardContent>
             </Card>
 
-            <Card className="shadow-sm border-border/50 bg-primary text-primary-foreground">
-              <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-                <CardTitle className="text-sm font-medium text-primary-foreground/80">이번 달 예상 급여</CardTitle>
-                <Wallet className="w-4 h-4 text-primary-foreground/80" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{summary.netIncome.toLocaleString()}원</div>
-                <p className="text-xs text-primary-foreground/80 mt-1">
-                  (세후, 예상치)
-                </p>
-              </CardContent>
-            </Card>
+            <Link href="/pay" className="block">
+              <Card className="shadow-sm border-border/50 bg-primary text-primary-foreground hover:opacity-90 transition-opacity cursor-pointer h-full">
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                  <CardTitle className="text-sm font-medium text-primary-foreground/80">이번 달 예상 급여</CardTitle>
+                  <Wallet className="w-4 h-4 text-primary-foreground/80" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{summary.netIncome.toLocaleString()}원</div>
+                  <p className="text-xs text-primary-foreground/80 mt-1">
+                    (세후, 예상치)
+                  </p>
+                </CardContent>
+              </Card>
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <Card className="shadow-sm border-border/50 flex flex-col">
-              <CardHeader>
-                <CardTitle>오늘의 일정</CardTitle>
-                <CardDescription>오늘 예정된 세션입니다.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-1">
-                {summary.upcomingToday && summary.upcomingToday.length > 0 ? (
-                  <div className="space-y-4">
-                    {summary.upcomingToday.map(session => (
-                      <div key={session.id} className="flex items-center gap-4 p-3 rounded-lg border border-border/50 hover:bg-muted/50 transition-colors">
-                        <div className="w-2 h-full rounded-full bg-primary flex-shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium truncate">{session.title}</p>
-                          <div className="flex gap-2 items-center text-xs text-muted-foreground mt-1">
-                            <span>{new Date(session.startTime).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })} ~ {new Date(session.endTime).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</span>
-                            <span>•</span>
-                            <span className="capitalize">{session.type === 'private' ? '개인' : '그룹'}</span>
-                          </div>
-                        </div>
-                        {session.memberId && (
-                          <Link href={`/members/${session.memberId}`} className="text-xs text-primary font-medium px-3 py-1.5 rounded bg-primary/10 hover:bg-primary/20 transition-colors">
-                            회원 차트
-                          </Link>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center h-48 text-center text-muted-foreground">
-                    <CalendarCheck className="w-8 h-8 mb-3 opacity-20" />
-                    <p>오늘 예정된 일정이 없습니다.</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
+          <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
             <Card className="shadow-sm border-border/50 flex flex-col">
               <CardHeader>
                 <CardTitle>세션 임박 회원</CardTitle>
