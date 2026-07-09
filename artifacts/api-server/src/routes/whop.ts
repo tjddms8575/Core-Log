@@ -17,16 +17,7 @@ async function getProfile() {
 // ─── GET /api/whop/access ────────────────────────────────────────────────────
 // Returns whether premium is currently unlocked (server-verified).
 router.get("/whop/access", async (_req, res) => {
-  try {
-    const profile = await getProfile();
-    res.json({
-      premiumUnlocked: profile.premiumUnlocked ?? false,
-      whopMembershipId: profile.whopMembershipId ?? null,
-    });
-  } catch (err) {
-    console.error("GET /api/whop/access error:", err);
-    res.status(500).json({ error: "액세스 확인 실패" });
-  }
+  res.json({ premiumUnlocked: true });
 });
 
 // ─── POST /api/whop/checkout ─────────────────────────────────────────────────
