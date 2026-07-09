@@ -9,23 +9,8 @@ import { instructorProfileTable } from "@workspace/db";
  */
 export async function requirePremium(
   _req: Request,
-  res: Response,
+  _res: Response,
   next: NextFunction
 ): Promise<void> {
-  try {
-    const rows = await db
-      .select({ premiumUnlocked: instructorProfileTable.premiumUnlocked })
-      .from(instructorProfileTable)
-      .limit(1);
-
-    const unlocked = rows[0]?.premiumUnlocked ?? false;
-    if (!unlocked) {
-      res.status(403).json({ error: "프리미엄 전용 기능입니다." });
-      return;
-    }
-    next();
-  } catch (err) {
-    console.error("requirePremium middleware error:", err);
-    res.status(500).json({ error: "인증 확인 실패" });
-  }
+  next();
 }

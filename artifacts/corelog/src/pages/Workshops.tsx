@@ -22,6 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Textarea } from '@/components/ui/textarea';
 import { Plus, Search, BookOpen, MapPin, Clock, Trash2, ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
 
@@ -39,6 +40,7 @@ export function Workshops() {
   const [newTitle, setNewTitle] = useState('');
   const [newDate, setNewDate] = useState('');
   const [newLocation, setNewLocation] = useState('');
+  const [newNotes, setNewNotes] = useState('');
 
   const filtered = workshops?.filter((w) => {
     if (!searchQuery) return true;
@@ -53,7 +55,7 @@ export function Workshops() {
   const handleCreate = () => {
     if (!newTitle || !newDate) return;
     createWorkshop.mutate(
-      { data: { title: newTitle, heldAt: newDate, location: newLocation || undefined } },
+      { data: { title: newTitle, heldAt: newDate, location: newLocation || undefined, notes: newNotes || undefined } },
       {
         onSuccess: () => {
           invalidateList();
@@ -61,6 +63,7 @@ export function Workshops() {
           setNewTitle('');
           setNewDate('');
           setNewLocation('');
+          setNewNotes('');
         },
       }
     );
@@ -182,7 +185,10 @@ export function Workshops() {
       </div>
 
       {/* Create dialog */}
-      <Dialog open={showCreate} onOpenChange={setShowCreate}>
+      <Dialog open={showCreate} onOpenChange={(open) => {
+        setShowCreate(open);
+        if (!open) { setNewTitle(''); setNewDate(''); setNewLocation(''); setNewNotes(''); }
+      }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>새 워크샵 추가</DialogTitle>
@@ -211,6 +217,15 @@ export function Workshops() {
                 value={newLocation}
                 onChange={(e) => setNewLocation(e.target.value)}
                 placeholder="예) 서울 강남구"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-semibold mb-1.5 block text-muted-foreground">워크샵 내용 (선택)</label>
+              <Textarea
+                value={newNotes}
+                onChange={(e) => setNewNotes(e.target.value)}
+                placeholder="워크샵에서 배운 내용, 핵심 포인트 등을 자유롭게 적어보세요."
+                rows={4}
               />
             </div>
           </div>
