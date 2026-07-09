@@ -15,8 +15,8 @@ const PremiumContext = createContext<PremiumState>({
 const POLL_INTERVAL_MS = 60_000; // re-check every 60 s
 
 export function PremiumProvider({ children }: { children: React.ReactNode }) {
-  const [premiumUnlocked, setPremiumUnlocked] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [premiumUnlocked, setPremiumUnlocked] = useState(true);
+  const [loading, setLoading] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const refetch = useCallback(async () => {
