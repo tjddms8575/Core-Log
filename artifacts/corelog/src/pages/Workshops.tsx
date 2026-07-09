@@ -124,11 +124,6 @@ export function Workshops() {
                             사진 {w.photoUrls.length}장
                           </Badge>
                         )}
-                        {w.canvasData && (
-                          <Badge variant="secondary" className="text-[10px] shrink-0 bg-violet-100 text-violet-700">
-                            드로잉
-                          </Badge>
-                        )}
                       </div>
                       <div className="flex items-center gap-4 text-xs text-muted-foreground">
                         <span>{w.heldAt}</span>
@@ -247,7 +242,7 @@ export function Workshops() {
           <AlertDialogHeader>
             <AlertDialogTitle>워크샵 삭제</AlertDialogTitle>
             <AlertDialogDescription>
-              이 워크샵 기록을 삭제하면 노트, 사진, 드로잉이 모두 삭제됩니다. 계속하시겠습니까?
+              이 워크샵 기록을 삭제하면 노트, 사진이 모두 삭제됩니다. 계속하시겠습니까?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
