@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { membersTable, sessionsTable, paySettingsTable } from "@workspace/db";
+import type { Session } from "@workspace/db";
 import { eq, and, gte, lte, sql } from "drizzle-orm";
 import { format, startOfMonth, endOfMonth, parseISO } from "date-fns";
 
@@ -115,7 +116,7 @@ router.get("/dashboard/pay-calculator", async (req, res) => {
   const lastDay = new Date(year, month, 0).getDate();
   const monthEnd = `${monthStr}-${lastDay}T23:59:59`;
 
-  const [sessions, paySettings] = await Promise.all([
+  const [sessions, paySettings, members] = await Promise.all([
     db
       .select()
       .from(sessionsTable)
@@ -127,45 +128,72 @@ router.get("/dashboard/pay-calculator", async (req, res) => {
         )
       ),
     db.select().from(paySettingsTable),
+    db.select().from(membersTable),
   ]);
 
-  const privateCount = sessions.filter((s) => s.type === "private").length;
-  const groupCount = sessions.filter((s) => s.type === "group").length;
+  const taxRate = paySettings[0]?.taxRate ?? 3.3;
 
-  const breakdown = paySettings.map((ps) => {
-    const count = sessions.filter((s) => s.type === ps.type).length;
+  const buildBreakdown = (sessionsForGroup: Session[]) => {
+    const breakdown = paySettings.map((ps) => {
+      const count = sessionsForGroup.filter((s) => s.type === ps.type).length;
+      return {
+        label: ps.label,
+        type: ps.type,
+        count,
+        ratePerSession: ps.ratePerSession,
+        subtotal: count * ps.ratePerSession,
+      };
+    });
+    if (breakdown.length === 0) {
+      breakdown.push(
+        { label: "개인 레슨", type: "private", count: sessionsForGroup.filter((s) => s.type === "private").length, ratePerSession: 0, subtotal: 0 },
+        { label: "그룹 레슨", type: "group", count: sessionsForGroup.filter((s) => s.type === "group").length, ratePerSession: 0, subtotal: 0 }
+      );
+    }
+    // Keep full precision here; rounding happens once at the response boundary
+    // so per-center sums reconcile exactly with the overall total.
+    const grossIncome = breakdown.reduce((sum, b) => sum + b.subtotal, 0);
+    const taxAmount = grossIncome * (taxRate / 100);
+    const netIncome = grossIncome - taxAmount;
     return {
-      label: ps.label,
-      type: ps.type,
-      count,
-      ratePerSession: ps.ratePerSession,
-      subtotal: count * ps.ratePerSession,
+      privateCount: sessionsForGroup.filter((s) => s.type === "private").length,
+      groupCount: sessionsForGroup.filter((s) => s.type === "group").length,
+      grossIncome,
+      taxAmount,
+      netIncome,
+      breakdown,
     };
+  };
+
+  const roundMoney = <T extends { grossIncome: number; taxAmount: number; netIncome: number }>(v: T) => ({
+    ...v,
+    grossIncome: Math.round(v.grossIncome),
+    taxAmount: Math.round(v.taxAmount),
+    netIncome: Math.round(v.netIncome),
   });
 
-  // If no pay settings yet, provide default breakdown
-  if (breakdown.length === 0) {
-    breakdown.push(
-      { label: "개인 레슨", type: "private", count: privateCount, ratePerSession: 0, subtotal: 0 },
-      { label: "그룹 레슨", type: "group", count: groupCount, ratePerSession: 0, subtotal: 0 }
-    );
-  }
+  const membersMap: Record<number, typeof membersTable.$inferSelect> = {};
+  for (const m of members) membersMap[m.id] = m;
 
-  const grossIncome = breakdown.reduce((sum, b) => sum + b.subtotal, 0);
-  const taxRate = paySettings[0]?.taxRate ?? 3.3;
-  const taxAmount = grossIncome * (taxRate / 100);
-  const netIncome = grossIncome - taxAmount;
+  const overall = buildBreakdown(sessions);
+
+  // 센터별 그룹화 (회원이 소속된 센터 기준, 없으면 "미지정")
+  const centerGroups: Record<string, Session[]> = {};
+  for (const s of sessions) {
+    const center = (s.memberId ? membersMap[s.memberId]?.center : null) || "미지정";
+    if (!centerGroups[center]) centerGroups[center] = [];
+    centerGroups[center].push(s);
+  }
+  const byCenter = Object.entries(centerGroups)
+    .map(([center, sessionsForCenter]) => roundMoney({ center, ...buildBreakdown(sessionsForCenter) }))
+    .sort((a, b) => b.grossIncome - a.grossIncome);
 
   res.json({
     year,
     month,
-    privateCount,
-    groupCount,
-    grossIncome: Math.round(grossIncome),
+    ...roundMoney(overall),
     taxRate,
-    taxAmount: Math.round(taxAmount),
-    netIncome: Math.round(netIncome),
-    breakdown,
+    byCenter,
   });
 });
 

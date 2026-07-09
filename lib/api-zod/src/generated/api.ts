@@ -992,7 +992,22 @@ export const GetPayCalculationResponse = zod.object({
   "count": zod.number(),
   "ratePerSession": zod.number(),
   "subtotal": zod.number()
-})).optional()
+})).optional(),
+  "byCenter": zod.array(zod.object({
+  "center": zod.string().describe('센터명 (소속 센터가 없는 회원\/세션은 \"미지정\")'),
+  "privateCount": zod.number(),
+  "groupCount": zod.number(),
+  "grossIncome": zod.number(),
+  "taxAmount": zod.number(),
+  "netIncome": zod.number(),
+  "breakdown": zod.array(zod.object({
+  "label": zod.string(),
+  "type": zod.string(),
+  "count": zod.number(),
+  "ratePerSession": zod.number(),
+  "subtotal": zod.number()
+}))
+})).optional().describe('센터별 정산 내역 — 회원이 소속된 센터 기준으로 그룹화')
 })
 
 

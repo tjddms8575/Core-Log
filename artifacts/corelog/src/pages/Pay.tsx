@@ -8,7 +8,7 @@ import { Shell } from '@/components/layout/Shell';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileText, Download, Settings, Calculator, Coins, CalendarCheck, CalendarX, Users, Wallet } from 'lucide-react';
+import { FileText, Download, Settings, Calculator, Coins, CalendarCheck, CalendarX, Users, Wallet, Building2 } from 'lucide-react';
 
 export function Pay() {
   const currentDate = new Date();
@@ -194,6 +194,63 @@ export function Pay() {
                     </div>
                   </CardContent>
                 </Card>
+
+                {/* 센터별 정산 */}
+                {calculation.byCenter && calculation.byCenter.length > 0 && (
+                  <Card className="shadow-sm">
+                    <CardHeader className="border-b bg-muted/20">
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Building2 className="w-4 h-4 text-primary" />
+                        센터별 정산 내역
+                      </CardTitle>
+                      <CardDescription>
+                        여러 센터에서 활동 중인 경우, 회원의 소속 센터를 기준으로 나눠서 보여줍니다.
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-0 divide-y">
+                      {calculation.byCenter.map((cb) => (
+                        <div key={cb.center} className="p-6">
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-base">{cb.center}</span>
+                              <span className="text-xs text-muted-foreground">
+                                (총 {cb.privateCount + cb.groupCount}회)
+                              </span>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-lg font-bold text-primary">{cb.netIncome.toLocaleString()}원</p>
+                              <p className="text-xs text-muted-foreground">
+                                총 {cb.grossIncome.toLocaleString()}원 - 세금 {cb.taxAmount.toLocaleString()}원
+                              </p>
+                            </div>
+                          </div>
+                          <div className="overflow-x-auto rounded-lg border">
+                            <table className="w-full text-sm text-left">
+                              <thead className="text-xs text-muted-foreground bg-muted/30 border-b">
+                                <tr>
+                                  <th className="px-4 py-2.5 font-medium">세션 종류</th>
+                                  <th className="px-4 py-2.5 font-medium text-right">진행 횟수</th>
+                                  <th className="px-4 py-2.5 font-medium text-right">건당 단가</th>
+                                  <th className="px-4 py-2.5 font-medium text-right">합계 금액</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y">
+                                {cb.breakdown.map((item, idx) => (
+                                  <tr key={idx}>
+                                    <td className="px-4 py-2.5">{item.label}</td>
+                                    <td className="px-4 py-2.5 text-right">{item.count}회</td>
+                                    <td className="px-4 py-2.5 text-right text-muted-foreground">{item.ratePerSession.toLocaleString()}원</td>
+                                    <td className="px-4 py-2.5 text-right font-medium">{item.subtotal.toLocaleString()}원</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      ))}
+                    </CardContent>
+                  </Card>
+                )}
 
               </div>
             ) : (

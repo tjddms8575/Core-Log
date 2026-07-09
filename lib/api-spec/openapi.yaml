@@ -1454,6 +1454,33 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PayBreakdownItem"
+        byCenter:
+          type: array
+          description: 센터별 정산 내역 — 회원이 소속된 센터 기준으로 그룹화
+          items:
+            $ref: "#/components/schemas/PayCenterBreakdown"
+
+    PayCenterBreakdown:
+      type: object
+      required: [center, privateCount, groupCount, grossIncome, taxAmount, netIncome, breakdown]
+      properties:
+        center:
+          type: string
+          description: 센터명 (소속 센터가 없는 회원/세션은 "미지정")
+        privateCount:
+          type: integer
+        groupCount:
+          type: integer
+        grossIncome:
+          type: number
+        taxAmount:
+          type: number
+        netIncome:
+          type: number
+        breakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/PayBreakdownItem"
 
     PayBreakdownItem:
       type: object

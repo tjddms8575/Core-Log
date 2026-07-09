@@ -521,6 +521,17 @@ export interface PayBreakdownItem {
   subtotal: number;
 }
 
+export interface PayCenterBreakdown {
+  /** 센터명 (소속 센터가 없는 회원/세션은 "미지정") */
+  center: string;
+  privateCount: number;
+  groupCount: number;
+  grossIncome: number;
+  taxAmount: number;
+  netIncome: number;
+  breakdown: PayBreakdownItem[];
+}
+
 export interface PayCalculation {
   year: number;
   month: number;
@@ -531,6 +542,8 @@ export interface PayCalculation {
   taxAmount: number;
   netIncome: number;
   breakdown?: PayBreakdownItem[];
+  /** 센터별 정산 내역 — 회원이 소속된 센터 기준으로 그룹화 */
+  byCenter?: PayCenterBreakdown[];
 }
 
 export type ListMembersParams = {

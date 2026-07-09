@@ -29,6 +29,7 @@ export * from './memberSessionSummary';
 export * from './memberUpdate';
 export * from './payBreakdownItem';
 export * from './payCalculation';
+export * from './payCenterBreakdown';
 export * from './paySetting';
 export * from './paySettingInput';
 export * from './paySettingInputType';

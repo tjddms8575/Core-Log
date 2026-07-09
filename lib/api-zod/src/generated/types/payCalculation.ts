@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { PayBreakdownItem } from './payBreakdownItem';
+import type { PayCenterBreakdown } from './payCenterBreakdown';
 
 export interface PayCalculation {
   year: number;
@@ -17,4 +18,6 @@ export interface PayCalculation {
   taxAmount: number;
   netIncome: number;
   breakdown?: PayBreakdownItem[];
+  /** 센터별 정산 내역 — 회원이 소속된 센터 기준으로 그룹화 */
+  byCenter?: PayCenterBreakdown[];
 }
