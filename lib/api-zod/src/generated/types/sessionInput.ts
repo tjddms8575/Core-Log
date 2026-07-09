@@ -13,6 +13,8 @@ export interface SessionInput {
   memberId?: number | null;
   title: string;
   type: SessionInputType;
+  /** @nullable */
+  center?: string | null;
   startTime: string;
   endTime: string;
   status?: SessionInputStatus;

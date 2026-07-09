@@ -932,6 +932,9 @@ components:
         type:
           type: string
           enum: [private, group]
+        center:
+          type: ["string", "null"]
+          description: 이 클래스가 진행된 센터. 지정하지 않으면 회원의 소속 센터를 따릅니다.
         startTime:
           type: string
         endTime:
@@ -960,6 +963,8 @@ components:
         type:
           type: string
           enum: [private, group]
+        center:
+          type: ["string", "null"]
         startTime:
           type: string
         endTime:
@@ -984,6 +989,8 @@ components:
         type:
           type: string
           enum: [private, group]
+        center:
+          type: ["string", "null"]
         startTime:
           type: string
         endTime:

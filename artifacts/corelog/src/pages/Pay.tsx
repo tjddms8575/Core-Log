@@ -204,7 +204,7 @@ export function Pay() {
                         센터별 정산 내역
                       </CardTitle>
                       <CardDescription>
-                        여러 센터에서 활동 중인 경우, 회원의 소속 센터를 기준으로 나눠서 보여줍니다.
+                        각 수업에 지정한 센터를 우선하고, 지정하지 않은 수업은 회원의 소속 센터를 기준으로 나눠서 보여줍니다.
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="p-0 divide-y">

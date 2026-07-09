@@ -62,6 +62,7 @@ router.get("/dashboard/summary", async (req, res) => {
     memberConditions: s.memberId ? membersMap[s.memberId]?.conditions ?? [] : [],
     title: s.title,
     type: s.type,
+    center: s.center,
     startTime: s.startTime,
     endTime: s.endTime,
     status: s.status,
@@ -177,10 +178,10 @@ router.get("/dashboard/pay-calculator", async (req, res) => {
 
   const overall = buildBreakdown(sessions);
 
-  // 센터별 그룹화 (회원이 소속된 센터 기준, 없으면 "미지정")
+  // 센터별 그룹화: 세션에 직접 지정된 센터가 우선, 없으면 회원의 소속 센터, 둘 다 없으면 "미지정"
   const centerGroups: Record<string, Session[]> = {};
   for (const s of sessions) {
-    const center = (s.memberId ? membersMap[s.memberId]?.center : null) || "미지정";
+    const center = s.center || (s.memberId ? membersMap[s.memberId]?.center : null) || "미지정";
     if (!centerGroups[center]) centerGroups[center] = [];
     centerGroups[center].push(s);
   }

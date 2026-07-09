@@ -7,6 +7,7 @@ export const sessionsTable = pgTable("sessions", {
   memberId: integer("member_id"),
   title: text("title").notNull(),
   type: text("type").notNull().default("private"), // private | group
+  center: text("center"), // 세션이 진행된 센터; 없으면 회원의 소속 센터를 따름
   startTime: text("start_time").notNull(),
   endTime: text("end_time").notNull(),
   status: text("status").notNull().default("scheduled"), // scheduled | completed | noshow | cancelled

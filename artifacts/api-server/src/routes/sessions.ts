@@ -17,6 +17,7 @@ function formatSession(
     memberConditions: member?.conditions ?? [],
     title: s.title,
     type: s.type,
+    center: s.center,
     startTime: s.startTime,
     endTime: s.endTime,
     status: s.status,
@@ -53,7 +54,7 @@ router.get("/sessions", async (req, res) => {
 
 // Create session
 router.post("/sessions", async (req, res) => {
-  const { memberId, title, type, startTime, endTime, status, feedbackText, notes } = req.body;
+  const { memberId, title, type, center, startTime, endTime, status, feedbackText, notes } = req.body;
   if (!title || !type || !startTime || !endTime) {
     res.status(400).json({ error: "title, type, startTime, endTime are required" });
     return;
@@ -64,6 +65,7 @@ router.post("/sessions", async (req, res) => {
       memberId: memberId ?? null,
       title,
       type,
+      center: typeof center === "string" ? center.trim() || null : center ?? null,
       startTime,
       endTime,
       status: status ?? "scheduled",
@@ -106,7 +108,7 @@ router.get("/sessions/:id", async (req, res) => {
 router.patch("/sessions/:id", async (req, res) => {
   const id = parseInt(req.params.id);
   // Note: isDeducted is intentionally excluded from destructuring — clients cannot set it directly.
-  const { memberId, title, type, startTime, endTime, status, feedbackText, notes } = req.body;
+  const { memberId, title, type, center, startTime, endTime, status, feedbackText, notes } = req.body;
 
   try {
     const result = await db.transaction(async (tx) => {
@@ -122,6 +124,7 @@ router.patch("/sessions/:id", async (req, res) => {
       if (memberId !== undefined) updates.memberId = memberId;
       if (title !== undefined) updates.title = title;
       if (type !== undefined) updates.type = type;
+      if (center !== undefined) updates.center = typeof center === "string" ? center.trim() || null : center;
       if (startTime !== undefined) updates.startTime = startTime;
       if (endTime !== undefined) updates.endTime = endTime;
       if (status !== undefined) updates.status = status;
@@ -236,6 +239,7 @@ router.post("/sessions/copy-week", async (req, res) => {
       memberId: s.memberId,
       title: s.title,
       type: s.type,
+      center: s.center,
       startTime: format(newStart, "yyyy-MM-dd") + s.startTime.substring(10),
       endTime: format(newEnd, "yyyy-MM-dd") + s.endTime.substring(10),
       status: "scheduled" as const,

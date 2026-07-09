@@ -17,6 +17,11 @@ export interface Session {
   memberConditions?: string[];
   title: string;
   type: SessionType;
+  /**
+     * 이 클래스가 진행된 센터. 지정하지 않으면 회원의 소속 센터를 따릅니다.
+     * @nullable
+     */
+  center?: string | null;
   startTime: string;
   endTime: string;
   status: SessionStatus;

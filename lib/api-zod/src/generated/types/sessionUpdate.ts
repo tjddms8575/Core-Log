@@ -13,6 +13,8 @@ export interface SessionUpdate {
   memberId?: number | null;
   title?: string;
   type?: SessionUpdateType;
+  /** @nullable */
+  center?: string | null;
   startTime?: string;
   endTime?: string;
   status?: SessionUpdateStatus;

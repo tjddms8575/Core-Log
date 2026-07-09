@@ -178,6 +178,7 @@ router.get("/members/:id/session-summary", async (req, res) => {
     memberConditions: member.conditions ?? [],
     title: s.title,
     type: s.type,
+    center: s.center,
     startTime: s.startTime,
     endTime: s.endTime,
     status: s.status,

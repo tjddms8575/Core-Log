@@ -23,7 +23,10 @@ import {
   User,
   MessageSquare,
   CalendarDays,
+  Building2,
 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { startOfWeek, addDays, format, subWeeks, addWeeks, isSameDay } from 'date-fns';
 import { ko } from 'date-fns/locale';
 import type { Session } from '@workspace/api-client-react';
@@ -85,6 +88,7 @@ export function Schedule() {
   const [modalOpen, setModalOpen] = useState(false);
   const [notes, setNotes] = useState('');
   const [feedbackText, setFeedbackText] = useState('');
+  const [center, setCenter] = useState('');
 
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
   const weekDays = Array.from({ length: 7 }).map((_, i) => addDays(weekStart, i));
@@ -126,6 +130,7 @@ export function Schedule() {
     setSelectedSession(session);
     setNotes(session.notes ?? '');
     setFeedbackText(session.feedbackText ?? '');
+    setCenter(session.center ?? '');
     setModalOpen(true);
   };
 
@@ -147,7 +152,11 @@ export function Schedule() {
     updateSession.mutate(
       {
         id: selectedSession.id,
-        data: { notes, feedbackText: feedbackText !== '' ? feedbackText : undefined },
+        data: {
+          notes,
+          feedbackText: feedbackText !== '' ? feedbackText : undefined,
+          center: center.trim() || null,
+        },
       },
       { onSuccess: () => closeModal() }
     );
@@ -475,6 +484,21 @@ export function Schedule() {
                     잔여 세션이 차감되었습니다.
                   </p>
                 )}
+              </div>
+
+              {/* 진행 센터 */}
+              <div>
+                <Label htmlFor="session-center" className="text-sm font-semibold mb-2 flex items-center gap-1.5">
+                  <Building2 className="w-4 h-4 text-muted-foreground" />
+                  진행 센터
+                </Label>
+                <Input
+                  id="session-center"
+                  value={center}
+                  onChange={(e) => setCenter(e.target.value)}
+                  placeholder="예) 강남센터 — 비워두면 회원의 소속 센터를 따릅니다"
+                  className="text-sm"
+                />
               </div>
 
               {/* Feedback / STT notes */}
