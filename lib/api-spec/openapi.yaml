@@ -1266,6 +1266,9 @@ components:
           type: ["string", "null"]
         sessionDate:
           type: string
+        sessionTime:
+          type: ["string", "null"]
+          description: "운동 시작 시간 (예: 14:30), 선택 입력"
         subjective:
           type: ["string", "null"]
           description: Patient's reported symptoms
@@ -1278,6 +1281,9 @@ components:
         plan:
           type: ["string", "null"]
           description: Treatment plan
+        memo:
+          type: ["string", "null"]
+          description: 자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸
         createdAt:
           type: string
         updatedAt:
@@ -1291,6 +1297,8 @@ components:
           type: integer
         sessionDate:
           type: string
+        sessionTime:
+          type: ["string", "null"]
         subjective:
           type: string
         objective:
@@ -1299,12 +1307,16 @@ components:
           type: string
         plan:
           type: string
+        memo:
+          type: ["string", "null"]
 
     SoapNoteUpdate:
       type: object
       properties:
         sessionDate:
           type: string
+        sessionTime:
+          type: ["string", "null"]
         subjective:
           type: string
         objective:
@@ -1313,6 +1325,8 @@ components:
           type: string
         plan:
           type: string
+        memo:
+          type: ["string", "null"]
 
     BodyAssessment:
       type: object

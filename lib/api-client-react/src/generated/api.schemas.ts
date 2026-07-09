@@ -390,6 +390,11 @@ export interface SoapNote {
   memberName?: string | null;
   sessionDate: string;
   /**
+     * 운동 시작 시간 (예: 14:30), 선택 입력
+     * @nullable
+     */
+  sessionTime?: string | null;
+  /**
      * Patient's reported symptoms
      * @nullable
      */
@@ -409,6 +414,11 @@ export interface SoapNote {
      * @nullable
      */
   plan?: string | null;
+  /**
+     * 자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸
+     * @nullable
+     */
+  memo?: string | null;
   createdAt: string;
   updatedAt?: string;
 }
@@ -416,18 +426,26 @@ export interface SoapNote {
 export interface SoapNoteInput {
   memberId: number;
   sessionDate: string;
+  /** @nullable */
+  sessionTime?: string | null;
   subjective?: string;
   objective?: string;
   assessment?: string;
   plan?: string;
+  /** @nullable */
+  memo?: string | null;
 }
 
 export interface SoapNoteUpdate {
   sessionDate?: string;
+  /** @nullable */
+  sessionTime?: string | null;
   subjective?: string;
   objective?: string;
   assessment?: string;
   plan?: string;
+  /** @nullable */
+  memo?: string | null;
 }
 
 export interface BodyAssessment {

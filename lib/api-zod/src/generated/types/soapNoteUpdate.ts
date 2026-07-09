@@ -8,8 +8,12 @@
 
 export interface SoapNoteUpdate {
   sessionDate?: string;
+  /** @nullable */
+  sessionTime?: string | null;
   subjective?: string;
   objective?: string;
   assessment?: string;
   plan?: string;
+  /** @nullable */
+  memo?: string | null;
 }

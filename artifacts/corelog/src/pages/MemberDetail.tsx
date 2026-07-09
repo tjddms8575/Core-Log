@@ -182,6 +182,11 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                                 'yyyy년 M월 d일 (E)',
                                 { locale: ko }
                               )}
+                              {note.sessionTime && (
+                                <span className="text-sm font-normal text-muted-foreground">
+                                  {note.sessionTime}
+                                </span>
+                              )}
                             </CardTitle>
                             <Button
                               variant="ghost"
@@ -243,6 +248,14 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                                 </div>
                               </div>
                             </div>
+                            {note.memo && (
+                              <div className="p-5 border-t bg-muted/10">
+                                <h4 className="text-sm font-bold text-foreground/80 mb-1.5">
+                                  평가 및 회원 특이사항
+                                </h4>
+                                <p className="text-sm whitespace-pre-wrap">{note.memo}</p>
+                              </div>
+                            )}
                           </CardContent>
                         </Card>
                       ))}

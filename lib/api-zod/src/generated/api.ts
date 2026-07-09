@@ -667,10 +667,12 @@ export const ListSoapNotesResponseItem = zod.object({
   "memberId": zod.number(),
   "memberName": zod.string().nullish(),
   "sessionDate": zod.string(),
+  "sessionTime": zod.string().nullish().describe('운동 시작 시간 (예: 14:30), 선택 입력'),
   "subjective": zod.string().nullish().describe('Patient\'s reported symptoms'),
   "objective": zod.string().nullish().describe('Observable\/measurable data'),
   "assessment": zod.string().nullish().describe('Therapist\'s analysis'),
   "plan": zod.string().nullish().describe('Treatment plan'),
+  "memo": zod.string().nullish().describe('자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸'),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
 })
@@ -683,10 +685,12 @@ export const ListSoapNotesResponse = zod.array(ListSoapNotesResponseItem)
 export const CreateSoapNoteBody = zod.object({
   "memberId": zod.number(),
   "sessionDate": zod.string(),
+  "sessionTime": zod.string().nullish(),
   "subjective": zod.string().optional(),
   "objective": zod.string().optional(),
   "assessment": zod.string().optional(),
-  "plan": zod.string().optional()
+  "plan": zod.string().optional(),
+  "memo": zod.string().nullish()
 })
 
 export const CreateSoapNoteResponse = zod.object({
@@ -694,10 +698,12 @@ export const CreateSoapNoteResponse = zod.object({
   "memberId": zod.number(),
   "memberName": zod.string().nullish(),
   "sessionDate": zod.string(),
+  "sessionTime": zod.string().nullish().describe('운동 시작 시간 (예: 14:30), 선택 입력'),
   "subjective": zod.string().nullish().describe('Patient\'s reported symptoms'),
   "objective": zod.string().nullish().describe('Observable\/measurable data'),
   "assessment": zod.string().nullish().describe('Therapist\'s analysis'),
   "plan": zod.string().nullish().describe('Treatment plan'),
+  "memo": zod.string().nullish().describe('자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸'),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
 })
@@ -715,10 +721,12 @@ export const GetSoapNoteResponse = zod.object({
   "memberId": zod.number(),
   "memberName": zod.string().nullish(),
   "sessionDate": zod.string(),
+  "sessionTime": zod.string().nullish().describe('운동 시작 시간 (예: 14:30), 선택 입력'),
   "subjective": zod.string().nullish().describe('Patient\'s reported symptoms'),
   "objective": zod.string().nullish().describe('Observable\/measurable data'),
   "assessment": zod.string().nullish().describe('Therapist\'s analysis'),
   "plan": zod.string().nullish().describe('Treatment plan'),
+  "memo": zod.string().nullish().describe('자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸'),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
 })
@@ -733,10 +741,12 @@ export const UpdateSoapNoteParams = zod.object({
 
 export const UpdateSoapNoteBody = zod.object({
   "sessionDate": zod.string().optional(),
+  "sessionTime": zod.string().nullish(),
   "subjective": zod.string().optional(),
   "objective": zod.string().optional(),
   "assessment": zod.string().optional(),
-  "plan": zod.string().optional()
+  "plan": zod.string().optional(),
+  "memo": zod.string().nullish()
 })
 
 export const UpdateSoapNoteResponse = zod.object({
@@ -744,10 +754,12 @@ export const UpdateSoapNoteResponse = zod.object({
   "memberId": zod.number(),
   "memberName": zod.string().nullish(),
   "sessionDate": zod.string(),
+  "sessionTime": zod.string().nullish().describe('운동 시작 시간 (예: 14:30), 선택 입력'),
   "subjective": zod.string().nullish().describe('Patient\'s reported symptoms'),
   "objective": zod.string().nullish().describe('Observable\/measurable data'),
   "assessment": zod.string().nullish().describe('Therapist\'s analysis'),
   "plan": zod.string().nullish().describe('Treatment plan'),
+  "memo": zod.string().nullish().describe('자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸'),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
 })

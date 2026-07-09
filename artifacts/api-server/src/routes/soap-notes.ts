@@ -16,10 +16,12 @@ async function formatNote(n: typeof soapNotesTable.$inferSelect) {
     memberId: n.memberId,
     memberName,
     sessionDate: n.sessionDate,
+    sessionTime: n.sessionTime,
     subjective: n.subjective,
     objective: n.objective,
     assessment: n.assessment,
     plan: n.plan,
+    memo: n.memo,
     createdAt: n.createdAt.toISOString(),
     updatedAt: n.updatedAt.toISOString(),
   };
@@ -53,10 +55,12 @@ router.get("/soap-notes", async (req, res) => {
       memberId: n.memberId,
       memberName: membersMap[n.memberId] ?? null,
       sessionDate: n.sessionDate,
+      sessionTime: n.sessionTime,
       subjective: n.subjective,
       objective: n.objective,
       assessment: n.assessment,
       plan: n.plan,
+      memo: n.memo,
       createdAt: n.createdAt.toISOString(),
       updatedAt: n.updatedAt.toISOString(),
     }))
@@ -65,7 +69,7 @@ router.get("/soap-notes", async (req, res) => {
 
 // Create SOAP note
 router.post("/soap-notes", async (req, res) => {
-  const { memberId, sessionDate, subjective, objective, assessment, plan } = req.body;
+  const { memberId, sessionDate, sessionTime, subjective, objective, assessment, plan, memo } = req.body;
   if (!memberId || !sessionDate) {
     res.status(400).json({ error: "memberId and sessionDate are required" });
     return;
@@ -75,10 +79,12 @@ router.post("/soap-notes", async (req, res) => {
     .values({
       memberId,
       sessionDate,
+      sessionTime: typeof sessionTime === "string" ? sessionTime.trim() || null : sessionTime ?? null,
       subjective: subjective ?? null,
       objective: objective ?? null,
       assessment: assessment ?? null,
       plan: plan ?? null,
+      memo: typeof memo === "string" ? memo.trim() || null : memo ?? null,
     })
     .returning();
   res.status(201).json(await formatNote(row));
@@ -98,13 +104,15 @@ router.get("/soap-notes/:id", async (req, res) => {
 // Update SOAP note
 router.patch("/soap-notes/:id", async (req, res) => {
   const id = parseInt(req.params.id);
-  const { sessionDate, subjective, objective, assessment, plan } = req.body;
+  const { sessionDate, sessionTime, subjective, objective, assessment, plan, memo } = req.body;
   const updates: Record<string, unknown> = { updatedAt: new Date() };
   if (sessionDate !== undefined) updates.sessionDate = sessionDate;
+  if (sessionTime !== undefined) updates.sessionTime = typeof sessionTime === "string" ? sessionTime.trim() || null : sessionTime;
   if (subjective !== undefined) updates.subjective = subjective;
   if (objective !== undefined) updates.objective = objective;
   if (assessment !== undefined) updates.assessment = assessment;
   if (plan !== undefined) updates.plan = plan;
+  if (memo !== undefined) updates.memo = typeof memo === "string" ? memo.trim() || null : memo;
 
   const [row] = await db.update(soapNotesTable).set(updates).where(eq(soapNotesTable.id, id)).returning();
   if (!row) {

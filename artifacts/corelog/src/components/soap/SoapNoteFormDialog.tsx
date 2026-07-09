@@ -30,23 +30,27 @@ interface SoapNoteFormDialogProps {
 
 interface FormState {
   sessionDate: string;
+  sessionTime: string;
   subjective: string;
   objective: string;
   assessment: string;
   plan: string;
+  memo: string;
 }
 
 const todayStr = () => format(new Date(), 'yyyy-MM-dd');
 
 const EMPTY: FormState = {
   sessionDate: todayStr(),
+  sessionTime: '',
   subjective: '',
   objective: '',
   assessment: '',
   plan: '',
+  memo: '',
 };
 
-const SOAP_FIELDS: { key: keyof Omit<FormState, 'sessionDate'>; label: string; letter: string; color: string }[] = [
+const SOAP_FIELDS: { key: keyof Omit<FormState, 'sessionDate' | 'sessionTime' | 'memo'>; label: string; letter: string; color: string }[] = [
   { key: 'subjective',  label: '주관적 증상 (Subjective)',  letter: 'S', color: 'text-primary' },
   { key: 'objective',   label: '객관적 평가 (Objective)',    letter: 'O', color: 'text-primary' },
   { key: 'assessment',  label: '분석 (Assessment)',          letter: 'A', color: 'text-chart-2' },
@@ -68,10 +72,12 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
       if (note) {
         setForm({
           sessionDate: note.sessionDate?.slice(0, 10) ?? todayStr(),
+          sessionTime: note.sessionTime ?? '',
           subjective: note.subjective ?? '',
           objective: note.objective ?? '',
           assessment: note.assessment ?? '',
           plan: note.plan ?? '',
+          memo: note.memo ?? '',
         });
       } else {
         setForm({ ...EMPTY, sessionDate: todayStr() });
@@ -91,10 +97,12 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
 
     const payload = {
       sessionDate: form.sessionDate,
+      sessionTime: form.sessionTime.trim() || (isEdit ? null : undefined),
       subjective: form.subjective.trim() || undefined,
       objective: form.objective.trim() || undefined,
       assessment: form.assessment.trim() || undefined,
       plan: form.plan.trim() || undefined,
+      memo: form.memo.trim() || (isEdit ? null : undefined),
     };
 
     try {
@@ -119,18 +127,29 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
 
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
           <div className="flex-1 min-h-0 overflow-y-auto px-6 py-5 space-y-5">
-            {/* 운동 날짜 */}
-            <div className="space-y-1.5">
-              <Label htmlFor="sn-date">
-                운동 날짜 <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="sn-date"
-                type="date"
-                value={form.sessionDate}
-                onChange={set('sessionDate')}
-                max={todayStr()}
-              />
+            {/* 운동 날짜 & 시간 */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="sn-date">
+                  운동 날짜 <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="sn-date"
+                  type="date"
+                  value={form.sessionDate}
+                  onChange={set('sessionDate')}
+                  max={todayStr()}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sn-time">운동 시간</Label>
+                <Input
+                  id="sn-time"
+                  type="time"
+                  value={form.sessionTime}
+                  onChange={set('sessionTime')}
+                />
+              </div>
             </div>
 
             {/* S · O · A · P */}
@@ -153,6 +172,19 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
                   />
                 </div>
               ))}
+            </div>
+
+            {/* 자유 메모 — 강사마다 자유롭게 작성 */}
+            <div className="space-y-1.5">
+              <Label htmlFor="sn-memo">평가 및 회원 특이사항 (자유 메모)</Label>
+              <Textarea
+                id="sn-memo"
+                rows={5}
+                placeholder="정해진 형식 없이, 회원 상태에 대한 평가나 특이사항을 자유롭게 기록하세요."
+                value={form.memo}
+                onChange={set('memo')}
+                className="resize-none text-sm"
+              />
             </div>
 
             {error && <p className="text-sm text-destructive">{error}</p>}

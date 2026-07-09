@@ -6,10 +6,12 @@ export const soapNotesTable = pgTable("soap_notes", {
   id: serial("id").primaryKey(),
   memberId: integer("member_id").notNull(),
   sessionDate: text("session_date").notNull(),
+  sessionTime: text("session_time"), // 운동 시작 시간 (예: "14:30"), 선택 입력
   subjective: text("subjective"),
   objective: text("objective"),
   assessment: text("assessment"),
   plan: text("plan"),
+  memo: text("memo"), // 자유 형식 메모 — 강사가 평가/회원 특이사항을 자유롭게 기록
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
