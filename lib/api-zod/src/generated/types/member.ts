@@ -18,6 +18,16 @@ export interface Member {
   joinedAt?: string;
   totalSessions?: number;
   remainingSessions?: number;
+  /**
+     * 여성 | 남성 | 기타
+     * @nullable
+     */
+  gender?: string | null;
+  /**
+     * 소속/근무 센터명 — 여러 센터에서 근무하는 강사가 회원이 다니는 센터를 구분하기 위한 필드
+     * @nullable
+     */
+  center?: string | null;
   /** @nullable */
   notes?: string | null;
   /** Health conditions/badges e.g. ["disc", "scoliosis"] */

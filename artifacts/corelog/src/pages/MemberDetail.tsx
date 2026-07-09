@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Edit2, Plus, Calendar, FileText, Image as ImageIcon, Grid3X3, Sparkles } from 'lucide-react';
+import { ArrowLeft, Edit2, Plus, Calendar, FileText, Image as ImageIcon, Grid3X3, Sparkles, Building2 } from 'lucide-react';
 import { AiRecommendModal } from '@/components/ai/AiRecommendModal';
 import { Link } from 'wouter';
 import { format } from 'date-fns';
@@ -68,6 +68,12 @@ export function MemberDetail({ params }: { params: { id: string } }) {
             <div>
               <div className="flex items-center gap-3">
                 <h1 className="text-xl font-bold">{member.name}</h1>
+                {member.center && (
+                  <Badge variant="outline" className="font-normal text-xs gap-1">
+                    <Building2 className="w-3 h-3" />
+                    {member.center}
+                  </Badge>
+                )}
                 <div className="flex gap-1.5">
                   {member.conditions?.map((c) => (
                     <Badge key={c} variant="secondary" className="font-normal text-xs">

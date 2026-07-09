@@ -4,7 +4,7 @@ import { Shell } from '@/components/layout/Shell';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Search, Plus, Phone, Users } from 'lucide-react';
+import { Search, Plus, Phone, Users, Building2 } from 'lucide-react';
 import { Link } from 'wouter';
 import { Badge } from '@/components/ui/badge';
 import { MemberFormDialog } from '@/components/members/MemberFormDialog';
@@ -34,7 +34,7 @@ export function Members() {
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="이름 또는 연락처로 검색..."
+                placeholder="이름, 연락처 또는 센터로 검색..."
                 className="pl-9"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -80,6 +80,13 @@ export function Members() {
                             )}
                           </div>
                         </div>
+
+                        {member.center && (
+                          <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2">
+                            <Building2 className="w-3 h-3" />
+                            {member.center}
+                          </p>
+                        )}
 
                         {member.conditions && member.conditions.length > 0 && (
                           <div className="flex flex-wrap gap-1.5 mt-2">

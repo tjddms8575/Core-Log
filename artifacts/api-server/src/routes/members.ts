@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { membersTable, sessionsTable } from "@workspace/db";
-import { eq, ilike, sql } from "drizzle-orm";
+import { eq, ilike, or, sql } from "drizzle-orm";
 
 const router = Router();
 
@@ -13,7 +13,7 @@ router.get("/members", async (req, res) => {
     rows = await db
       .select()
       .from(membersTable)
-      .where(ilike(membersTable.name, `%${search}%`))
+      .where(or(ilike(membersTable.name, `%${search}%`), ilike(membersTable.center, `%${search}%`)))
       .orderBy(membersTable.name);
   } else {
     rows = await db.select().from(membersTable).orderBy(membersTable.name);
@@ -25,6 +25,7 @@ router.get("/members", async (req, res) => {
     email: m.email,
     birthdate: m.birthdate,
     gender: m.gender,
+    center: m.center,
     joinedAt: m.joinedAt,
     totalSessions: m.totalSessions,
     remainingSessions: m.remainingSessions,
@@ -38,7 +39,7 @@ router.get("/members", async (req, res) => {
 
 // Create member
 router.post("/members", async (req, res) => {
-  const { name, phone, email, birthdate, gender, totalSessions, remainingSessions, notes, conditions } = req.body;
+  const { name, phone, email, birthdate, gender, center, totalSessions, remainingSessions, notes, conditions } = req.body;
   if (!name) {
     res.status(400).json({ error: "name is required" });
     return;
@@ -51,6 +52,7 @@ router.post("/members", async (req, res) => {
       email: email ?? null,
       birthdate: birthdate ?? null,
       gender: gender ?? null,
+      center: center ?? null,
       joinedAt: new Date().toISOString().split("T")[0],
       totalSessions: totalSessions ?? 0,
       remainingSessions: remainingSessions ?? 0,
@@ -65,6 +67,7 @@ router.post("/members", async (req, res) => {
     email: row.email,
     birthdate: row.birthdate,
     gender: row.gender,
+    center: row.center,
     joinedAt: row.joinedAt,
     totalSessions: row.totalSessions,
     remainingSessions: row.remainingSessions,
@@ -90,6 +93,7 @@ router.get("/members/:id", async (req, res) => {
     email: row.email,
     birthdate: row.birthdate,
     gender: row.gender,
+    center: row.center,
     joinedAt: row.joinedAt,
     totalSessions: row.totalSessions,
     remainingSessions: row.remainingSessions,
@@ -103,13 +107,14 @@ router.get("/members/:id", async (req, res) => {
 // Update member
 router.patch("/members/:id", async (req, res) => {
   const id = parseInt(req.params.id);
-  const { name, phone, email, birthdate, gender, totalSessions, remainingSessions, notes, conditions } = req.body;
+  const { name, phone, email, birthdate, gender, center, totalSessions, remainingSessions, notes, conditions } = req.body;
   const updates: Record<string, unknown> = { updatedAt: new Date() };
   if (name !== undefined) updates.name = name;
   if (phone !== undefined) updates.phone = phone;
   if (email !== undefined) updates.email = email;
   if (birthdate !== undefined) updates.birthdate = birthdate;
   if (gender !== undefined) updates.gender = gender;
+  if (center !== undefined) updates.center = center;
   if (totalSessions !== undefined) updates.totalSessions = totalSessions;
   if (remainingSessions !== undefined) updates.remainingSessions = remainingSessions;
   if (notes !== undefined) updates.notes = notes;
@@ -131,6 +136,7 @@ router.patch("/members/:id", async (req, res) => {
     email: row.email,
     birthdate: row.birthdate,
     gender: row.gender,
+    center: row.center,
     joinedAt: row.joinedAt,
     totalSessions: row.totalSessions,
     remainingSessions: row.remainingSessions,

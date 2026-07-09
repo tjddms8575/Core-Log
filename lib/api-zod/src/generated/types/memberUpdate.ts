@@ -11,6 +11,10 @@ export interface MemberUpdate {
   phone?: string;
   email?: string;
   birthdate?: string;
+  /** 여성 | 남성 | 기타 */
+  gender?: string;
+  /** 소속/근무 센터명 */
+  center?: string;
   totalSessions?: number;
   remainingSessions?: number;
   notes?: string;

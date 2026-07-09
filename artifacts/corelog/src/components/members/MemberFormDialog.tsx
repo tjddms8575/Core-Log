@@ -34,6 +34,7 @@ interface FormState {
   phone: string;
   age: string;          // UI용 나이 — birthdate로 변환
   gender: string;
+  center: string;
   totalSessions: string;
   notes: string;
   conditionInput: string;
@@ -51,6 +52,7 @@ const EMPTY: FormState = {
   phone: '',
   age: '',
   gender: '',
+  center: '',
   totalSessions: '',
   notes: '',
   conditionInput: '',
@@ -93,6 +95,7 @@ export function MemberFormDialog({ open, onOpenChange, member }: MemberFormDialo
           phone: member.phone ?? '',
           age: birthdateToAge(member.birthdate),
           gender: member.gender ?? '',
+          center: member.center ?? '',
           totalSessions: member.totalSessions != null ? String(member.totalSessions) : '',
           notes: member.notes ?? '',
           conditionInput: '',
@@ -143,6 +146,7 @@ export function MemberFormDialog({ open, onOpenChange, member }: MemberFormDialo
       phone: form.phone.trim() || undefined,
       birthdate: ageToBirthdate(form.age),
       gender: form.gender || undefined,
+      center: isEdit ? (form.center.trim() || null) : (form.center.trim() || undefined),
       totalSessions,
       remainingSessions: isEdit ? undefined : totalSessions, // 등록 시 잔여=전체
       notes: form.notes.trim() || undefined,
@@ -237,6 +241,20 @@ export function MemberFormDialog({ open, onOpenChange, member }: MemberFormDialo
                 value={form.phone}
                 onChange={set('phone')}
               />
+            </div>
+
+            {/* 소속 센터 */}
+            <div className="space-y-1.5">
+              <Label htmlFor="mf-center">소속 센터</Label>
+              <Input
+                id="mf-center"
+                placeholder="예) 강남센터, 홍대점..."
+                value={form.center}
+                onChange={set('center')}
+              />
+              <p className="text-xs text-muted-foreground">
+                여러 센터에서 활동 중이라면 회원이 다니는 센터를 기록해두세요.
+              </p>
             </div>
 
             {/* 운동세션 */}

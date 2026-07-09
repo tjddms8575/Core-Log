@@ -822,6 +822,9 @@ components:
         gender:
           type: ["string", "null"]
           description: "여성 | 남성 | 기타"
+        center:
+          type: ["string", "null"]
+          description: "소속/근무 센터명 — 여러 센터에서 근무하는 강사가 회원이 다니는 센터를 구분하기 위한 필드"
         notes:
           type: ["string", "null"]
         conditions:
@@ -849,6 +852,9 @@ components:
         gender:
           type: string
           description: "여성 | 남성 | 기타"
+        center:
+          type: string
+          description: "소속/근무 센터명"
         totalSessions:
           type: integer
         remainingSessions:
@@ -874,6 +880,9 @@ components:
         gender:
           type: string
           description: "여성 | 남성 | 기타"
+        center:
+          type: string
+          description: "소속/근무 센터명"
         totalSessions:
           type: integer
         remainingSessions:
