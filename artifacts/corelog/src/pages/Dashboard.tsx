@@ -26,8 +26,8 @@ export function Dashboard() {
         <div className="p-8 max-w-6xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
           
           <header>
-            <h1 className="text-3xl font-bold tracking-tight">안녕하세요, 오늘 하루도 힘내세요.</h1>
-            <p className="text-muted-foreground mt-2">오늘의 주요 현황을 확인하세요.</p>
+            <h1 className="text-3xl font-bold tracking-tight">어제보다 한 걸음 더 나아갈 오늘을 응원합니다.</h1>
+            <p className="text-muted-foreground mt-2">기록이 모여 만들어낼 새로운 인사이트를 확인해 보세요.</p>
           </header>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
