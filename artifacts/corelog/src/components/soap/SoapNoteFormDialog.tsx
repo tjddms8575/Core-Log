@@ -31,10 +31,6 @@ interface SoapNoteFormDialogProps {
 interface FormState {
   sessionDate: string;
   sessionTime: string;
-  subjective: string;
-  objective: string;
-  assessment: string;
-  plan: string;
   memo: string;
 }
 
@@ -43,19 +39,8 @@ const todayStr = () => format(new Date(), 'yyyy-MM-dd');
 const EMPTY: FormState = {
   sessionDate: todayStr(),
   sessionTime: '',
-  subjective: '',
-  objective: '',
-  assessment: '',
-  plan: '',
   memo: '',
 };
-
-const SOAP_FIELDS: { key: keyof Omit<FormState, 'sessionDate' | 'sessionTime' | 'memo'>; label: string; letter: string; color: string }[] = [
-  { key: 'subjective',  label: '주관적 증상 (Subjective)',  letter: 'S', color: 'text-primary' },
-  { key: 'objective',   label: '객관적 평가 (Objective)',    letter: 'O', color: 'text-primary' },
-  { key: 'assessment',  label: '분석 (Assessment)',          letter: 'A', color: 'text-chart-2' },
-  { key: 'plan',        label: '계획 (Plan)',                 letter: 'P', color: 'text-chart-2' },
-];
 
 export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapNoteFormDialogProps) {
   const isEdit = !!note;
@@ -73,10 +58,6 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
         setForm({
           sessionDate: note.sessionDate?.slice(0, 10) ?? todayStr(),
           sessionTime: note.sessionTime ?? '',
-          subjective: note.subjective ?? '',
-          objective: note.objective ?? '',
-          assessment: note.assessment ?? '',
-          plan: note.plan ?? '',
           memo: note.memo ?? '',
         });
       } else {
@@ -98,10 +79,6 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
     const payload = {
       sessionDate: form.sessionDate,
       sessionTime: form.sessionTime.trim() || (isEdit ? null : undefined),
-      subjective: form.subjective.trim() || undefined,
-      objective: form.objective.trim() || undefined,
-      assessment: form.assessment.trim() || undefined,
-      plan: form.plan.trim() || undefined,
       memo: form.memo.trim() || (isEdit ? null : undefined),
     };
 
@@ -152,34 +129,12 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
               </div>
             </div>
 
-            {/* S · O · A · P */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {SOAP_FIELDS.map(({ key, label, letter, color }) => (
-                <div key={key} className="space-y-1.5">
-                  <Label htmlFor={`sn-${key}`} className={`flex items-center gap-1.5 ${color}`}>
-                    <span className="w-5 h-5 rounded bg-muted flex items-center justify-center text-xs font-bold">
-                      {letter}
-                    </span>
-                    {label}
-                  </Label>
-                  <Textarea
-                    id={`sn-${key}`}
-                    rows={4}
-                    placeholder={`${label} 입력...`}
-                    value={form[key]}
-                    onChange={set(key)}
-                    className="resize-none text-sm"
-                  />
-                </div>
-              ))}
-            </div>
-
             {/* 자유 메모 — 강사마다 자유롭게 작성 */}
             <div className="space-y-1.5">
               <Label htmlFor="sn-memo">평가 및 회원 특이사항 (자유 메모)</Label>
               <Textarea
                 id="sn-memo"
-                rows={5}
+                rows={8}
                 placeholder="정해진 형식 없이, 회원 상태에 대한 평가나 특이사항을 자유롭게 기록하세요."
                 value={form.memo}
                 onChange={set('memo')}

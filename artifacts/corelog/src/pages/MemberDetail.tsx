@@ -197,65 +197,13 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                               수정
                             </Button>
                           </CardHeader>
-                          <CardContent className="p-0">
-                            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x border-border/50">
-                              <div className="p-5 space-y-4">
-                                <div>
-                                  <h4 className="text-sm font-bold text-primary mb-1.5 flex items-center gap-1.5">
-                                    <span className="w-5 h-5 rounded bg-primary/10 text-primary flex items-center justify-center text-xs">
-                                      S
-                                    </span>
-                                    주관적 증상 (Subjective)
-                                  </h4>
-                                  <p className="text-sm whitespace-pre-wrap">
-                                    {note.subjective || '-'}
-                                  </p>
-                                </div>
-                                <div>
-                                  <h4 className="text-sm font-bold text-primary mb-1.5 flex items-center gap-1.5">
-                                    <span className="w-5 h-5 rounded bg-primary/10 text-primary flex items-center justify-center text-xs">
-                                      O
-                                    </span>
-                                    객관적 평가 (Objective)
-                                  </h4>
-                                  <p className="text-sm whitespace-pre-wrap">
-                                    {note.objective || '-'}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="p-5 space-y-4">
-                                <div>
-                                  <h4 className="text-sm font-bold text-chart-2 mb-1.5 flex items-center gap-1.5">
-                                    <span className="w-5 h-5 rounded bg-chart-2/10 text-chart-2 flex items-center justify-center text-xs">
-                                      A
-                                    </span>
-                                    분석 (Assessment)
-                                  </h4>
-                                  <p className="text-sm whitespace-pre-wrap">
-                                    {note.assessment || '-'}
-                                  </p>
-                                </div>
-                                <div>
-                                  <h4 className="text-sm font-bold text-chart-2 mb-1.5 flex items-center gap-1.5">
-                                    <span className="w-5 h-5 rounded bg-chart-2/10 text-chart-2 flex items-center justify-center text-xs">
-                                      P
-                                    </span>
-                                    계획 (Plan)
-                                  </h4>
-                                  <p className="text-sm whitespace-pre-wrap">
-                                    {note.plan || '-'}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                            {note.memo && (
-                              <div className="p-5 border-t bg-muted/10">
-                                <h4 className="text-sm font-bold text-foreground/80 mb-1.5">
-                                  평가 및 회원 특이사항
-                                </h4>
-                                <p className="text-sm whitespace-pre-wrap">{note.memo}</p>
-                              </div>
-                            )}
+                          <CardContent className="p-5">
+                            <h4 className="text-sm font-bold text-foreground/80 mb-1.5">
+                              평가 및 회원 특이사항
+                            </h4>
+                            <p className="text-sm whitespace-pre-wrap">
+                              {note.memo || '-'}
+                            </p>
                           </CardContent>
                         </Card>
                       ))}
