@@ -222,7 +222,6 @@ export function MemberFormDialog({ open, onOpenChange, member }: MemberFormDialo
                   <SelectContent>
                     <SelectItem value="여성">여성</SelectItem>
                     <SelectItem value="남성">남성</SelectItem>
-                    <SelectItem value="기타">기타</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
