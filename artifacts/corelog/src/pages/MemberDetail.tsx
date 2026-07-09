@@ -5,7 +5,10 @@ import {
   useListSoapNotes,
   useListBodyAssessments,
 } from '@workspace/api-client-react';
+import type { SoapNote } from '@workspace/api-client-react';
 import { MemberFormDialog } from '@/components/members/MemberFormDialog';
+import { SoapNoteFormDialog } from '@/components/soap/SoapNoteFormDialog';
+import { BodyAssessmentFormDialog } from '@/components/body/BodyAssessmentFormDialog';
 import { Shell } from '@/components/layout/Shell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,12 +31,23 @@ export function MemberDetail({ params }: { params: { id: string } }) {
   const [gridOverlay, setGridOverlay] = useState(false);
   const [showAiModal, setShowAiModal] = useState(false);
 
-  const [showEdit, setShowEdit] = useState(false);
+  // 회원 정보 수정
+  const [showEditMember, setShowEditMember] = useState(false);
+
+  // SOAP 노트 폼
+  const [showSoapForm, setShowSoapForm] = useState(false);
+  const [editingNote, setEditingNote] = useState<SoapNote | undefined>(undefined);
+
+  // 체형 분석 폼
+  const [showBodyForm, setShowBodyForm] = useState(false);
 
   const { data: member, isLoading: isLoadingMember } = useGetMember(memberId);
   const { data: summary } = useGetMemberSessionSummary(memberId);
   const { data: soapNotes } = useListSoapNotes({ memberId });
   const { data: assessments } = useListBodyAssessments({ memberId });
+
+  const openNewSoap = () => { setEditingNote(undefined); setShowSoapForm(true); };
+  const openEditSoap = (note: SoapNote) => { setEditingNote(note); setShowSoapForm(true); };
 
   if (isLoadingMember) {
     return <Shell><div className="p-8">로딩 중...</div></Shell>;
@@ -70,7 +84,7 @@ export function MemberDetail({ params }: { params: { id: string } }) {
               </p>
             </div>
           </div>
-          <Button variant="outline" size="sm" className="gap-2" onClick={() => setShowEdit(true)}>
+          <Button variant="outline" size="sm" className="gap-2" onClick={() => setShowEditMember(true)}>
             <Edit2 className="w-4 h-4" />
             회원 정보 수정
           </Button>
@@ -144,7 +158,7 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                 >
                   <div className="flex justify-between items-center">
                     <h3 className="text-lg font-semibold">차트 기록</h3>
-                    <Button size="sm" className="gap-2">
+                    <Button size="sm" className="gap-2" onClick={openNewSoap}>
                       <Plus className="w-4 h-4" />
                       새 기록 작성
                     </Button>
@@ -159,11 +173,16 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                               <Calendar className="w-4 h-4 text-muted-foreground" />
                               {format(
                                 new Date(note.sessionDate),
-                                'yyyy년 M월 d일 (E) a h:mm',
+                                'yyyy년 M월 d일 (E)',
                                 { locale: ko }
                               )}
                             </CardTitle>
-                            <Button variant="ghost" size="sm" className="h-8">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8"
+                              onClick={() => openEditSoap(note)}
+                            >
                               수정
                             </Button>
                           </CardHeader>
@@ -229,7 +248,7 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                       <p className="text-sm text-muted-foreground mt-1 mb-4">
                         회원의 상태와 진행 상황을 기록해보세요.
                       </p>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={openNewSoap}>
                         첫 기록 작성하기
                       </Button>
                     </div>
@@ -262,7 +281,7 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                         <Grid3X3 className="w-4 h-4" />
                         격자
                       </Button>
-                      <Button size="sm" className="gap-2">
+                      <Button size="sm" className="gap-2" onClick={() => setShowBodyForm(true)}>
                         <Plus className="w-4 h-4" />
                         새 분석 추가
                       </Button>
@@ -288,7 +307,6 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                             </CardTitle>
                           </CardHeader>
                           <CardContent className="p-0">
-                            {/* react-compare-slider */}
                             {assessment.beforePhotoUrl && assessment.afterPhotoUrl ? (
                               <div className="relative">
                                 <ReactCompareSlider
@@ -311,7 +329,6 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                                         alt="Before"
                                         style={{ objectFit: 'cover', aspectRatio: '3/4' }}
                                       />
-                                      {/* Grid overlay */}
                                       {gridOverlay && (
                                         <div
                                           className="absolute inset-0 pointer-events-none"
@@ -356,7 +373,6 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                                 </p>
                               </div>
                             ) : (
-                              /* Fallback: side-by-side if only one photo */
                               <div className="flex">
                                 <div className="flex-1 aspect-[3/4] bg-muted relative">
                                   {assessment.beforePhotoUrl ? (
@@ -409,7 +425,7 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                       <p className="text-sm text-muted-foreground mt-1 mb-4">
                         비포/애프터 사진을 등록하고 변화를 기록하세요.
                       </p>
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => setShowBodyForm(true)}>
                         첫 사진 등록하기
                       </Button>
                     </div>
@@ -420,6 +436,20 @@ export function MemberDetail({ params }: { params: { id: string } }) {
           </div>
         </div>
       </div>
+
+      {/* Dialogs */}
+      <MemberFormDialog open={showEditMember} onOpenChange={setShowEditMember} member={member} />
+      <SoapNoteFormDialog
+        open={showSoapForm}
+        onOpenChange={v => { setShowSoapForm(v); if (!v) setEditingNote(undefined); }}
+        memberId={memberId}
+        note={editingNote}
+      />
+      <BodyAssessmentFormDialog
+        open={showBodyForm}
+        onOpenChange={setShowBodyForm}
+        memberId={memberId}
+      />
       <AiRecommendModal
         open={showAiModal}
         onOpenChange={setShowAiModal}
@@ -427,11 +457,8 @@ export function MemberDetail({ params }: { params: { id: string } }) {
         conditions={member.conditions ?? []}
         bodyAssessmentNotes={assessments?.[0]?.notes ?? ''}
         sessionType="individual"
-        onApply={() => {
-          setShowAiModal(false);
-        }}
+        onApply={() => setShowAiModal(false)}
       />
-      <MemberFormDialog open={showEdit} onOpenChange={setShowEdit} member={member} />
     </Shell>
   );
 }

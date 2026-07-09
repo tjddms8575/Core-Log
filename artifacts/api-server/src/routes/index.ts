@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import storageRouter from "./storage";
 import membersRouter from "./members";
 import sessionsRouter from "./sessions";
 import sequencesRouter from "./sequences";
@@ -14,6 +15,7 @@ import aiRecommendRouter from "./ai-recommend";
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(storageRouter);
 router.use(membersRouter);
 router.use(sessionsRouter);
 router.use(sequencesRouter);
