@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
-import { useGetPayCalculation, useListPaySettings } from '@workspace/api-client-react';
+import {
+  useGetPayCalculation,
+  useListPaySettings,
+  useGetDashboardSummary,
+} from '@workspace/api-client-react';
 import { Shell } from '@/components/layout/Shell';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FileText, Download, Settings, Calculator, Coins } from 'lucide-react';
+import { FileText, Download, Settings, Calculator, Coins, CalendarCheck, CalendarX, Users, Wallet } from 'lucide-react';
 
 export function Pay() {
   const currentDate = new Date();
@@ -13,6 +17,7 @@ export function Pay() {
 
   const { data: calculation, isLoading } = useGetPayCalculation({ year, month });
   const { data: settings } = useListPaySettings();
+  const { data: summary } = useGetDashboardSummary();
 
   const years = Array.from({ length: 5 }).map((_, i) => currentDate.getFullYear() - i);
   const months = Array.from({ length: 12 }).map((_, i) => i + 1);
@@ -33,7 +38,57 @@ export function Pay() {
 
         <div className="flex-1 overflow-auto p-8">
           <div className="max-w-5xl mx-auto space-y-8">
-            
+
+            {/* 이번 달 요약 통계 */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <Card className="shadow-sm border-border/50">
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">이번 달 완료 세션</CardTitle>
+                  <CalendarCheck className="w-4 h-4 text-primary" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{summary?.completedThisMonth ?? '-'}회</div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    총 {summary?.sessionsThisMonth ?? '-'}회 예정
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="shadow-sm border-border/50">
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">이번 달 노쇼/취소</CardTitle>
+                  <CalendarX className="w-4 h-4 text-destructive" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{summary?.noShowThisMonth ?? '-'}회</div>
+                  <p className="text-xs text-muted-foreground mt-1">회원 관리에 유의하세요</p>
+                </CardContent>
+              </Card>
+
+              <Card className="shadow-sm border-border/50">
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">총 회원 수</CardTitle>
+                  <Users className="w-4 h-4 text-chart-2" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{summary?.totalMembers ?? '-'}명</div>
+                </CardContent>
+              </Card>
+
+              <Card className="shadow-sm border-border/50 bg-primary text-primary-foreground">
+                <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
+                  <CardTitle className="text-sm font-medium text-primary-foreground/80">이번 달 예상 급여</CardTitle>
+                  <Wallet className="w-4 h-4 text-primary-foreground/80" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">
+                    {summary?.netIncome != null ? summary.netIncome.toLocaleString() : '-'}원
+                  </div>
+                  <p className="text-xs text-primary-foreground/80 mt-1">(세후, 예상치)</p>
+                </CardContent>
+              </Card>
+            </div>
+
             {/* 필터 영역 */}
             <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-card p-4 rounded-xl border shadow-sm">
               <div className="flex gap-2">
@@ -58,7 +113,7 @@ export function Pay() {
                   </SelectContent>
                 </Select>
               </div>
-              
+
               <Button className="gap-2" variant="secondary">
                 <Download className="w-4 h-4" />
                 명세서 다운로드
