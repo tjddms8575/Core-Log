@@ -22,6 +22,8 @@ export interface Member {
   email?: string | null;
   /** @nullable */
   birthdate?: string | null;
+  /** @nullable */
+  gender?: string | null;
   joinedAt?: string;
   totalSessions?: number;
   remainingSessions?: number;
@@ -38,6 +40,7 @@ export interface MemberInput {
   phone?: string;
   email?: string;
   birthdate?: string;
+  gender?: string;
   totalSessions?: number;
   remainingSessions?: number;
   notes?: string;
@@ -49,6 +52,7 @@ export interface MemberUpdate {
   phone?: string;
   email?: string;
   birthdate?: string;
+  gender?: string;
   totalSessions?: number;
   remainingSessions?: number;
   notes?: string;

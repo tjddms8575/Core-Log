@@ -24,6 +24,7 @@ router.get("/members", async (req, res) => {
     phone: m.phone,
     email: m.email,
     birthdate: m.birthdate,
+    gender: m.gender,
     joinedAt: m.joinedAt,
     totalSessions: m.totalSessions,
     remainingSessions: m.remainingSessions,
@@ -37,7 +38,7 @@ router.get("/members", async (req, res) => {
 
 // Create member
 router.post("/members", async (req, res) => {
-  const { name, phone, email, birthdate, totalSessions, remainingSessions, notes, conditions } = req.body;
+  const { name, phone, email, birthdate, gender, totalSessions, remainingSessions, notes, conditions } = req.body;
   if (!name) {
     res.status(400).json({ error: "name is required" });
     return;
@@ -49,6 +50,7 @@ router.post("/members", async (req, res) => {
       phone: phone ?? null,
       email: email ?? null,
       birthdate: birthdate ?? null,
+      gender: gender ?? null,
       joinedAt: new Date().toISOString().split("T")[0],
       totalSessions: totalSessions ?? 0,
       remainingSessions: remainingSessions ?? 0,
@@ -62,6 +64,7 @@ router.post("/members", async (req, res) => {
     phone: row.phone,
     email: row.email,
     birthdate: row.birthdate,
+    gender: row.gender,
     joinedAt: row.joinedAt,
     totalSessions: row.totalSessions,
     remainingSessions: row.remainingSessions,
@@ -86,6 +89,7 @@ router.get("/members/:id", async (req, res) => {
     phone: row.phone,
     email: row.email,
     birthdate: row.birthdate,
+    gender: row.gender,
     joinedAt: row.joinedAt,
     totalSessions: row.totalSessions,
     remainingSessions: row.remainingSessions,
@@ -99,12 +103,13 @@ router.get("/members/:id", async (req, res) => {
 // Update member
 router.patch("/members/:id", async (req, res) => {
   const id = parseInt(req.params.id);
-  const { name, phone, email, birthdate, totalSessions, remainingSessions, notes, conditions } = req.body;
+  const { name, phone, email, birthdate, gender, totalSessions, remainingSessions, notes, conditions } = req.body;
   const updates: Record<string, unknown> = { updatedAt: new Date() };
   if (name !== undefined) updates.name = name;
   if (phone !== undefined) updates.phone = phone;
   if (email !== undefined) updates.email = email;
   if (birthdate !== undefined) updates.birthdate = birthdate;
+  if (gender !== undefined) updates.gender = gender;
   if (totalSessions !== undefined) updates.totalSessions = totalSessions;
   if (remainingSessions !== undefined) updates.remainingSessions = remainingSessions;
   if (notes !== undefined) updates.notes = notes;
@@ -125,6 +130,7 @@ router.patch("/members/:id", async (req, res) => {
     phone: row.phone,
     email: row.email,
     birthdate: row.birthdate,
+    gender: row.gender,
     joinedAt: row.joinedAt,
     totalSessions: row.totalSessions,
     remainingSessions: row.remainingSessions,

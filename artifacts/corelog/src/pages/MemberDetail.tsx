@@ -5,6 +5,7 @@ import {
   useListSoapNotes,
   useListBodyAssessments,
 } from '@workspace/api-client-react';
+import { MemberFormDialog } from '@/components/members/MemberFormDialog';
 import { Shell } from '@/components/layout/Shell';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,6 +27,8 @@ export function MemberDetail({ params }: { params: { id: string } }) {
   const [activeTab, setActiveTab] = useState('soap');
   const [gridOverlay, setGridOverlay] = useState(false);
   const [showAiModal, setShowAiModal] = useState(false);
+
+  const [showEdit, setShowEdit] = useState(false);
 
   const { data: member, isLoading: isLoadingMember } = useGetMember(memberId);
   const { data: summary } = useGetMemberSessionSummary(memberId);
@@ -67,7 +70,7 @@ export function MemberDetail({ params }: { params: { id: string } }) {
               </p>
             </div>
           </div>
-          <Button variant="outline" size="sm" className="gap-2">
+          <Button variant="outline" size="sm" className="gap-2" onClick={() => setShowEdit(true)}>
             <Edit2 className="w-4 h-4" />
             회원 정보 수정
           </Button>
@@ -425,10 +428,10 @@ export function MemberDetail({ params }: { params: { id: string } }) {
         bodyAssessmentNotes={assessments?.[0]?.notes ?? ''}
         sessionType="individual"
         onApply={() => {
-          // 시퀀스 페이지에서 적용 — 여기서는 모달 닫기만
           setShowAiModal(false);
         }}
       />
+      <MemberFormDialog open={showEdit} onOpenChange={setShowEdit} member={member} />
     </Shell>
   );
 }

@@ -11,6 +11,7 @@ export const membersTable = pgTable("members", {
   joinedAt: text("joined_at").notNull().default(""),
   totalSessions: integer("total_sessions").notNull().default(0),
   remainingSessions: integer("remaining_sessions").notNull().default(0),
+  gender: text("gender"),
   notes: text("notes"),
   conditions: text("conditions").array().notNull().default([]),
   createdAt: timestamp("created_at").notNull().defaultNow(),

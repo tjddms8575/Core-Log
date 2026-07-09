@@ -819,6 +819,9 @@ components:
           type: integer
         remainingSessions:
           type: integer
+        gender:
+          type: ["string", "null"]
+          description: "여성 | 남성 | 기타"
         notes:
           type: ["string", "null"]
         conditions:
@@ -843,6 +846,9 @@ components:
           type: string
         birthdate:
           type: string
+        gender:
+          type: string
+          description: "여성 | 남성 | 기타"
         totalSessions:
           type: integer
         remainingSessions:
@@ -865,6 +871,9 @@ components:
           type: string
         birthdate:
           type: string
+        gender:
+          type: string
+          description: "여성 | 남성 | 기타"
         totalSessions:
           type: integer
         remainingSessions:

@@ -7,9 +7,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Search, Plus, Phone, Users } from 'lucide-react';
 import { Link } from 'wouter';
 import { Badge } from '@/components/ui/badge';
+import { MemberFormDialog } from '@/components/members/MemberFormDialog';
 
 export function Members() {
   const [search, setSearch] = useState('');
+  const [showCreate, setShowCreate] = useState(false);
   const { data: members, isLoading } = useListMembers({ search });
 
   return (
@@ -20,7 +22,7 @@ export function Members() {
             <h1 className="text-2xl font-bold tracking-tight">회원 관리</h1>
             <p className="text-sm text-muted-foreground mt-1">전체 회원을 조회하고 관리합니다.</p>
           </div>
-          <Button className="gap-2">
+          <Button className="gap-2" onClick={() => setShowCreate(true)}>
             <Plus className="w-4 h-4" />
             새 회원 등록
           </Button>
@@ -30,9 +32,9 @@ export function Members() {
           <div className="max-w-6xl mx-auto space-y-6">
             <div className="relative max-w-md">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input 
-                type="search" 
-                placeholder="이름 또는 연락처로 검색..." 
+              <Input
+                type="search"
+                placeholder="이름 또는 연락처로 검색..."
                 className="pl-9"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -57,7 +59,9 @@ export function Members() {
                               {member.name.substring(0, 1)}
                             </div>
                             <div>
-                              <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">{member.name}</h3>
+                              <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                                {member.name}
+                              </h3>
                               <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                                 <Phone className="w-3 h-3" />
                                 {member.phone || '연락처 없음'}
@@ -66,11 +70,14 @@ export function Members() {
                           </div>
                           <div className="text-right">
                             <div className="text-sm font-semibold whitespace-nowrap">
-                              <span className={member.remainingSessions && member.remainingSessions <= 3 ? "text-destructive" : "text-primary"}>
+                              <span className={member.remainingSessions && member.remainingSessions <= 3 ? 'text-destructive' : 'text-primary'}>
                                 {member.remainingSessions}회
                               </span>
                               <span className="text-muted-foreground font-normal"> / {member.totalSessions}</span>
                             </div>
+                            {member.gender && (
+                              <span className="text-[10px] text-muted-foreground">{member.gender}</span>
+                            )}
                           </div>
                         </div>
 
@@ -96,7 +103,7 @@ export function Members() {
                   {search ? '다른 검색어를 입력해보세요.' : '첫 번째 회원을 등록하고 관리를 시작하세요.'}
                 </p>
                 {!search && (
-                  <Button variant="outline" className="gap-2">
+                  <Button variant="outline" className="gap-2" onClick={() => setShowCreate(true)}>
                     <Plus className="w-4 h-4" />
                     새 회원 등록
                   </Button>
@@ -106,6 +113,8 @@ export function Members() {
           </div>
         </div>
       </div>
+
+      <MemberFormDialog open={showCreate} onOpenChange={setShowCreate} />
     </Shell>
   );
 }
