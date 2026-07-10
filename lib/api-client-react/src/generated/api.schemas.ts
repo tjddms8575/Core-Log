@@ -463,6 +463,38 @@ export interface SoapNoteUpdate {
   exercisesDone?: SoapNoteExercise[];
 }
 
+/**
+ * 정면 | 측면 | 후면
+ */
+export type StaticAssessmentItemView = typeof StaticAssessmentItemView[keyof typeof StaticAssessmentItemView];
+
+
+export const StaticAssessmentItemView = {
+  front: 'front',
+  side: 'side',
+  back: 'back',
+} as const;
+
+export type StaticAssessmentItemLevel = typeof StaticAssessmentItemLevel[keyof typeof StaticAssessmentItemLevel];
+
+
+export const StaticAssessmentItemLevel = {
+  정상: '정상',
+  경도: '경도',
+  중등도: '중등도',
+  심함: '심함',
+} as const;
+
+export interface StaticAssessmentItem {
+  /** 정면 | 측면 | 후면 */
+  view: StaticAssessmentItemView;
+  /** 평가 항목 식별자 (예: shoulderHeight, pelvicTilt) */
+  key: string;
+  level: StaticAssessmentItemLevel;
+  /** @nullable */
+  memo?: string | null;
+}
+
 export interface BodyAssessment {
   id: number;
   memberId: number;
@@ -470,9 +502,13 @@ export interface BodyAssessment {
   memberName?: string | null;
   assessmentDate: string;
   /** @nullable */
-  beforePhotoUrl?: string | null;
+  frontPhotoUrl?: string | null;
   /** @nullable */
-  afterPhotoUrl?: string | null;
+  sidePhotoUrl?: string | null;
+  /** @nullable */
+  backPhotoUrl?: string | null;
+  staticAssessment?: StaticAssessmentItem[];
+  conditions?: string[];
   /** @nullable */
   notes?: string | null;
   createdAt: string;
@@ -482,15 +518,21 @@ export interface BodyAssessment {
 export interface BodyAssessmentInput {
   memberId: number;
   assessmentDate: string;
-  beforePhotoUrl?: string;
-  afterPhotoUrl?: string;
+  frontPhotoUrl?: string;
+  sidePhotoUrl?: string;
+  backPhotoUrl?: string;
+  staticAssessment?: StaticAssessmentItem[];
+  conditions?: string[];
   notes?: string;
 }
 
 export interface BodyAssessmentUpdate {
   assessmentDate?: string;
-  beforePhotoUrl?: string;
-  afterPhotoUrl?: string;
+  frontPhotoUrl?: string;
+  sidePhotoUrl?: string;
+  backPhotoUrl?: string;
+  staticAssessment?: StaticAssessmentItem[];
+  conditions?: string[];
   notes?: string;
 }
 

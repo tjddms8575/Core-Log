@@ -811,8 +811,16 @@ export const ListBodyAssessmentsResponseItem = zod.object({
   "memberId": zod.number(),
   "memberName": zod.string().nullish(),
   "assessmentDate": zod.string(),
-  "beforePhotoUrl": zod.string().nullish(),
-  "afterPhotoUrl": zod.string().nullish(),
+  "frontPhotoUrl": zod.string().nullish(),
+  "sidePhotoUrl": zod.string().nullish(),
+  "backPhotoUrl": zod.string().nullish(),
+  "staticAssessment": zod.array(zod.object({
+  "view": zod.enum(['front', 'side', 'back']).describe('정면 | 측면 | 후면'),
+  "key": zod.string().describe('평가 항목 식별자 (예: shoulderHeight, pelvicTilt)'),
+  "level": zod.enum(['정상', '경도', '중등도', '심함']),
+  "memo": zod.string().nullish()
+})).optional(),
+  "conditions": zod.array(zod.string()).optional(),
   "notes": zod.string().nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
@@ -826,8 +834,16 @@ export const ListBodyAssessmentsResponse = zod.array(ListBodyAssessmentsResponse
 export const CreateBodyAssessmentBody = zod.object({
   "memberId": zod.number(),
   "assessmentDate": zod.string(),
-  "beforePhotoUrl": zod.string().optional(),
-  "afterPhotoUrl": zod.string().optional(),
+  "frontPhotoUrl": zod.string().optional(),
+  "sidePhotoUrl": zod.string().optional(),
+  "backPhotoUrl": zod.string().optional(),
+  "staticAssessment": zod.array(zod.object({
+  "view": zod.enum(['front', 'side', 'back']).describe('정면 | 측면 | 후면'),
+  "key": zod.string().describe('평가 항목 식별자 (예: shoulderHeight, pelvicTilt)'),
+  "level": zod.enum(['정상', '경도', '중등도', '심함']),
+  "memo": zod.string().nullish()
+})).optional(),
+  "conditions": zod.array(zod.string()).optional(),
   "notes": zod.string().optional()
 })
 
@@ -836,8 +852,16 @@ export const CreateBodyAssessmentResponse = zod.object({
   "memberId": zod.number(),
   "memberName": zod.string().nullish(),
   "assessmentDate": zod.string(),
-  "beforePhotoUrl": zod.string().nullish(),
-  "afterPhotoUrl": zod.string().nullish(),
+  "frontPhotoUrl": zod.string().nullish(),
+  "sidePhotoUrl": zod.string().nullish(),
+  "backPhotoUrl": zod.string().nullish(),
+  "staticAssessment": zod.array(zod.object({
+  "view": zod.enum(['front', 'side', 'back']).describe('정면 | 측면 | 후면'),
+  "key": zod.string().describe('평가 항목 식별자 (예: shoulderHeight, pelvicTilt)'),
+  "level": zod.enum(['정상', '경도', '중등도', '심함']),
+  "memo": zod.string().nullish()
+})).optional(),
+  "conditions": zod.array(zod.string()).optional(),
   "notes": zod.string().nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
@@ -856,8 +880,16 @@ export const GetBodyAssessmentResponse = zod.object({
   "memberId": zod.number(),
   "memberName": zod.string().nullish(),
   "assessmentDate": zod.string(),
-  "beforePhotoUrl": zod.string().nullish(),
-  "afterPhotoUrl": zod.string().nullish(),
+  "frontPhotoUrl": zod.string().nullish(),
+  "sidePhotoUrl": zod.string().nullish(),
+  "backPhotoUrl": zod.string().nullish(),
+  "staticAssessment": zod.array(zod.object({
+  "view": zod.enum(['front', 'side', 'back']).describe('정면 | 측면 | 후면'),
+  "key": zod.string().describe('평가 항목 식별자 (예: shoulderHeight, pelvicTilt)'),
+  "level": zod.enum(['정상', '경도', '중등도', '심함']),
+  "memo": zod.string().nullish()
+})).optional(),
+  "conditions": zod.array(zod.string()).optional(),
   "notes": zod.string().nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
@@ -873,8 +905,16 @@ export const UpdateBodyAssessmentParams = zod.object({
 
 export const UpdateBodyAssessmentBody = zod.object({
   "assessmentDate": zod.string().optional(),
-  "beforePhotoUrl": zod.string().optional(),
-  "afterPhotoUrl": zod.string().optional(),
+  "frontPhotoUrl": zod.string().optional(),
+  "sidePhotoUrl": zod.string().optional(),
+  "backPhotoUrl": zod.string().optional(),
+  "staticAssessment": zod.array(zod.object({
+  "view": zod.enum(['front', 'side', 'back']).describe('정면 | 측면 | 후면'),
+  "key": zod.string().describe('평가 항목 식별자 (예: shoulderHeight, pelvicTilt)'),
+  "level": zod.enum(['정상', '경도', '중등도', '심함']),
+  "memo": zod.string().nullish()
+})).optional(),
+  "conditions": zod.array(zod.string()).optional(),
   "notes": zod.string().optional()
 })
 
@@ -883,8 +923,16 @@ export const UpdateBodyAssessmentResponse = zod.object({
   "memberId": zod.number(),
   "memberName": zod.string().nullish(),
   "assessmentDate": zod.string(),
-  "beforePhotoUrl": zod.string().nullish(),
-  "afterPhotoUrl": zod.string().nullish(),
+  "frontPhotoUrl": zod.string().nullish(),
+  "sidePhotoUrl": zod.string().nullish(),
+  "backPhotoUrl": zod.string().nullish(),
+  "staticAssessment": zod.array(zod.object({
+  "view": zod.enum(['front', 'side', 'back']).describe('정면 | 측면 | 후면'),
+  "key": zod.string().describe('평가 항목 식별자 (예: shoulderHeight, pelvicTilt)'),
+  "level": zod.enum(['정상', '경도', '중등도', '심함']),
+  "memo": zod.string().nullish()
+})).optional(),
+  "conditions": zod.array(zod.string()).optional(),
   "notes": zod.string().nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()

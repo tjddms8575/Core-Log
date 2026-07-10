@@ -5,11 +5,15 @@
  * CoreLog - Pilates Instructor Management API
  * OpenAPI spec version: 0.1.0
  */
+import type { StaticAssessmentItem } from './staticAssessmentItem';
 
 export interface BodyAssessmentInput {
   memberId: number;
   assessmentDate: string;
-  beforePhotoUrl?: string;
-  afterPhotoUrl?: string;
+  frontPhotoUrl?: string;
+  sidePhotoUrl?: string;
+  backPhotoUrl?: string;
+  staticAssessment?: StaticAssessmentItem[];
+  conditions?: string[];
   notes?: string;
 }

@@ -1353,6 +1353,23 @@ components:
           items:
             $ref: "#/components/schemas/SoapNoteExercise"
 
+    StaticAssessmentItem:
+      type: object
+      required: [view, key, level]
+      properties:
+        view:
+          type: string
+          enum: [front, side, back]
+          description: "정면 | 측면 | 후면"
+        key:
+          type: string
+          description: "평가 항목 식별자 (예: shoulderHeight, pelvicTilt)"
+        level:
+          type: string
+          enum: ["정상", "경도", "중등도", "심함"]
+        memo:
+          type: ["string", "null"]
+
     BodyAssessment:
       type: object
       required: [id, memberId, assessmentDate, createdAt]
@@ -1365,10 +1382,20 @@ components:
           type: ["string", "null"]
         assessmentDate:
           type: string
-        beforePhotoUrl:
+        frontPhotoUrl:
           type: ["string", "null"]
-        afterPhotoUrl:
+        sidePhotoUrl:
           type: ["string", "null"]
+        backPhotoUrl:
+          type: ["string", "null"]
+        staticAssessment:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaticAssessmentItem"
+        conditions:
+          type: array
+          items:
+            type: string
         notes:
           type: ["string", "null"]
         createdAt:
@@ -1384,10 +1411,20 @@ components:
           type: integer
         assessmentDate:
           type: string
-        beforePhotoUrl:
+        frontPhotoUrl:
           type: string
-        afterPhotoUrl:
+        sidePhotoUrl:
           type: string
+        backPhotoUrl:
+          type: string
+        staticAssessment:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaticAssessmentItem"
+        conditions:
+          type: array
+          items:
+            type: string
         notes:
           type: string
 
@@ -1396,10 +1433,20 @@ components:
       properties:
         assessmentDate:
           type: string
-        beforePhotoUrl:
+        frontPhotoUrl:
           type: string
-        afterPhotoUrl:
+        sidePhotoUrl:
           type: string
+        backPhotoUrl:
+          type: string
+        staticAssessment:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaticAssessmentItem"
+        conditions:
+          type: array
+          items:
+            type: string
         notes:
           type: string
 
