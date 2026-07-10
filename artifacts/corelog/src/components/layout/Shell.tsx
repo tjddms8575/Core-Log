@@ -99,7 +99,7 @@ export function Shell({ children }: ShellProps) {
               </div>
               <p className="text-[11px] text-muted-foreground leading-snug">
                 시퀀스 · 워크샵 노트 · 이력서
-                <br />1회 결제($33.33) · 영구 사용
+                <br />1회 결제($25.99) · 영구 사용
               </p>
             </button>
           </div>

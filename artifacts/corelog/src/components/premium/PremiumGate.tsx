@@ -52,7 +52,7 @@ export function PremiumGate({ children, featureName = '이 기능' }: PremiumGat
             <h2 className="text-xl font-bold mb-2">{featureName} 잠금됨</h2>
             <p className="text-muted-foreground text-sm">
               이 기능은 프리미엄 전용입니다.
-              <br />1회 결제($33.33)로 영구적으로 사용하세요.
+              <br />1회 결제($25.99)로 영구적으로 사용하세요.
             </p>
           </div>
           <Button

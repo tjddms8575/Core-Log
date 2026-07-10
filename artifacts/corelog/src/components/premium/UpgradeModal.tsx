@@ -131,7 +131,7 @@ export function UpgradeModal({ open, onOpenChange }: UpgradeModalProps) {
           <div className="border rounded-xl p-3 sm:p-4 bg-muted/30 flex items-center justify-between">
             <div>
               <p className="text-xs text-muted-foreground">1회 결제 · 영구 사용</p>
-              <p className="text-2xl font-bold mt-0.5">$33.33</p>
+              <p className="text-2xl font-bold mt-0.5">$25.99</p>
             </div>
             <div className="text-right text-xs text-muted-foreground">
               <p>추가 요금 없음</p>
