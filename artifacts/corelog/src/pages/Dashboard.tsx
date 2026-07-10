@@ -4,6 +4,7 @@ import { Shell } from '@/components/layout/Shell';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Users, CalendarCheck, ChevronRight } from 'lucide-react';
 import { Link } from 'wouter';
+import { AdUnit } from '@/components/ads/AdUnit';
 
 export function Dashboard() {
   const { data: summary, isLoading } = useGetDashboardSummary();
@@ -107,6 +108,8 @@ export function Dashboard() {
               )}
             </CardContent>
           </Card>
+
+          <AdUnit />
 
         </div>
       </div>
