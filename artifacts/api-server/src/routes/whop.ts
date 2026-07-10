@@ -6,18 +6,26 @@ import { getWhopClient, WHOP_COMPANY_ID, WHOP_PLAN_ID } from "../whopClient.js";
 
 const router = Router();
 
-// Helper: get or create the singleton profile row
+// Helper: get or create the singleton profile row.
+// Uses an atomic upsert (relies on the singleton_key unique constraint) so
+// concurrent first-hit requests never race into a duplicate-key error.
 async function getProfile() {
-  const rows = await db.select().from(instructorProfileTable).limit(1);
-  if (rows.length > 0) return rows[0];
-  const [row] = await db.insert(instructorProfileTable).values({ singletonKey: "default" }).returning();
+  const [row] = await db
+    .insert(instructorProfileTable)
+    .values({ singletonKey: "default" })
+    .onConflictDoUpdate({
+      target: instructorProfileTable.singletonKey,
+      set: { singletonKey: "default" },
+    })
+    .returning();
   return row;
 }
 
 // ─── GET /api/whop/access ────────────────────────────────────────────────────
-// Returns whether premium is currently unlocked (server-verified).
+// Returns whether premium is currently unlocked (server-verified, DB-backed).
 router.get("/whop/access", async (_req, res) => {
-  res.json({ premiumUnlocked: true });
+  const profile = await getProfile();
+  res.json({ premiumUnlocked: profile.premiumUnlocked });
 });
 
 // ─── POST /api/whop/checkout ─────────────────────────────────────────────────
@@ -27,6 +35,23 @@ router.post("/whop/checkout", async (req, res) => {
     const redirectUrl = req.body.redirectUrl as string;
     if (!redirectUrl) {
       res.status(400).json({ error: "redirectUrl is required" });
+      return;
+    }
+
+    // Only allow redirecting back to this same app's origin (open-redirect guard) —
+    // the Whop checkout page will send the browser to this URL after payment.
+    let parsed: URL;
+    try {
+      parsed = new URL(redirectUrl);
+    } catch {
+      res.status(400).json({ error: "Invalid redirectUrl" });
+      return;
+    }
+    // Compare hostname only (not scheme/port) since the app runs behind a
+    // TLS-terminating proxy that Express doesn't always report accurately.
+    const requestHost = (req.get("x-forwarded-host") || req.get("host") || "").split(":")[0];
+    if (!requestHost || parsed.hostname !== requestHost) {
+      res.status(400).json({ error: "Invalid redirectUrl" });
       return;
     }
 

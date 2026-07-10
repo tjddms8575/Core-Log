@@ -2,8 +2,12 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { paySettingsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
+import { requirePremium } from "../middleware/requirePremium.js";
 
 const router = Router();
+
+// 급여 정산 기능은 프리미엄 전용
+router.use("/pay-settings", requirePremium);
 
 function formatPaySetting(p: typeof paySettingsTable.$inferSelect) {
   return {

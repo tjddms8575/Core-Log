@@ -48,7 +48,9 @@ function Router() {
           </PremiumGate>
         )}
       </Route>
-      <Route path="/pay" component={Pay} />
+      <Route path="/pay">
+        <PremiumGate featureName="급여 정산"><Pay /></PremiumGate>
+      </Route>
       <Route path="/portfolio" component={Portfolio} />
       <Route path="/resume">
         <PremiumGate featureName="이력서"><Resume /></PremiumGate>

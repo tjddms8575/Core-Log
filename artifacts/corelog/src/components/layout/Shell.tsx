@@ -23,7 +23,7 @@ export function Shell({ children }: ShellProps) {
     { href: '/members',   label: '회원 관리',  icon: Users },
     { href: '/sequences', label: '시퀀스',     icon: FolderOpen,  premium: true },
     { href: '/workshops', label: '워크샵',     icon: BookMarked,  premium: true },
-    { href: '/pay',       label: '급여 정산',  icon: CreditCard },
+    { href: '/pay',       label: '급여 정산',  icon: CreditCard,  premium: true },
     { href: '/portfolio', label: '포트폴리오', icon: BookUser },
     { href: '/resume',    label: '이력서',     icon: FileText,    premium: true },
   ];

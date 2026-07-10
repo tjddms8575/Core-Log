@@ -4,6 +4,7 @@ import { membersTable, sessionsTable, paySettingsTable } from "@workspace/db";
 import type { Session } from "@workspace/db";
 import { eq, and, gte, lte, sql } from "drizzle-orm";
 import { format, startOfMonth, endOfMonth, parseISO } from "date-fns";
+import { requirePremium } from "../middleware/requirePremium.js";
 
 const router = Router();
 
@@ -104,7 +105,7 @@ router.get("/dashboard/summary", async (req, res) => {
 });
 
 // Pay calculator
-router.get("/dashboard/pay-calculator", async (req, res) => {
+router.get("/dashboard/pay-calculator", requirePremium, async (req, res) => {
   const year = parseInt(req.query.year as string);
   const month = parseInt(req.query.month as string);
   if (!year || !month) {

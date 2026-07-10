@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { usePremium } from '@/context/PremiumContext';
-import { Lock, Sparkles, BookMarked, FolderOpen, FileText, Check, Loader2 } from 'lucide-react';
+import { Lock, Sparkles, BookMarked, FolderOpen, FileText, CreditCard, Check, Loader2 } from 'lucide-react';
 
 interface UpgradeModalProps {
   open: boolean;
@@ -13,6 +13,7 @@ interface UpgradeModalProps {
 const PREMIUM_FEATURES = [
   { icon: FolderOpen,  label: '시퀀스 라이브러리', desc: '나만의 운동 시퀀스를 저장하고 관리' },
   { icon: BookMarked,  label: '워크샵 노트',       desc: '수강 워크샵 기록·사진·드로잉·인쇄' },
+  { icon: CreditCard,  label: '급여 정산',         desc: '완료 세션 기준 예상 급여 자동 계산' },
   { icon: FileText,    label: '이력서',            desc: '전문 강사 이력서 자동 생성·인쇄' },
 ];
 

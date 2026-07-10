@@ -83,7 +83,7 @@ export function PaymentSuccess() {
             </div>
             <div className="flex items-center justify-center gap-2 text-primary">
               <Sparkles className="w-4 h-4" />
-              <span className="text-sm font-medium">시퀀스 · 워크샵 노트 · 이력서 사용 가능</span>
+              <span className="text-sm font-medium">시퀀스 · 워크샵 노트 · 급여 정산 · 이력서 사용 가능</span>
             </div>
           </>
         )}
