@@ -369,7 +369,7 @@ export const ListSequencesResponseItem = zod.object({
   "exercises": zod.array(zod.object({
   "id": zod.string().optional(),
   "name": zod.string(),
-  "phase": zod.enum(['warmup', 'main', 'cooldown']),
+  "phase": zod.enum(['warmup', 'main', 'cooldown']).optional().describe('레거시 필드 — 이전에는 준비\/본\/마무리 운동 단계 구분에 쓰였으나 현재는 운동 순서(order)만 사용합니다'),
   "duration": zod.number().nullish().describe('Duration in seconds'),
   "reps": zod.number().nullish(),
   "sets": zod.number().nullish(),
@@ -399,7 +399,7 @@ export const CreateSequenceBody = zod.object({
   "exercises": zod.array(zod.object({
   "id": zod.string().optional(),
   "name": zod.string(),
-  "phase": zod.enum(['warmup', 'main', 'cooldown']),
+  "phase": zod.enum(['warmup', 'main', 'cooldown']).optional().describe('레거시 필드 — 이전에는 준비\/본\/마무리 운동 단계 구분에 쓰였으나 현재는 운동 순서(order)만 사용합니다'),
   "duration": zod.number().nullish().describe('Duration in seconds'),
   "reps": zod.number().nullish(),
   "sets": zod.number().nullish(),
@@ -423,7 +423,7 @@ export const CreateSequenceResponse = zod.object({
   "exercises": zod.array(zod.object({
   "id": zod.string().optional(),
   "name": zod.string(),
-  "phase": zod.enum(['warmup', 'main', 'cooldown']),
+  "phase": zod.enum(['warmup', 'main', 'cooldown']).optional().describe('레거시 필드 — 이전에는 준비\/본\/마무리 운동 단계 구분에 쓰였으나 현재는 운동 순서(order)만 사용합니다'),
   "duration": zod.number().nullish().describe('Duration in seconds'),
   "reps": zod.number().nullish(),
   "sets": zod.number().nullish(),
@@ -457,7 +457,7 @@ export const GetSequenceResponse = zod.object({
   "exercises": zod.array(zod.object({
   "id": zod.string().optional(),
   "name": zod.string(),
-  "phase": zod.enum(['warmup', 'main', 'cooldown']),
+  "phase": zod.enum(['warmup', 'main', 'cooldown']).optional().describe('레거시 필드 — 이전에는 준비\/본\/마무리 운동 단계 구분에 쓰였으나 현재는 운동 순서(order)만 사용합니다'),
   "duration": zod.number().nullish().describe('Duration in seconds'),
   "reps": zod.number().nullish(),
   "sets": zod.number().nullish(),
@@ -490,7 +490,7 @@ export const UpdateSequenceBody = zod.object({
   "exercises": zod.array(zod.object({
   "id": zod.string().optional(),
   "name": zod.string(),
-  "phase": zod.enum(['warmup', 'main', 'cooldown']),
+  "phase": zod.enum(['warmup', 'main', 'cooldown']).optional().describe('레거시 필드 — 이전에는 준비\/본\/마무리 운동 단계 구분에 쓰였으나 현재는 운동 순서(order)만 사용합니다'),
   "duration": zod.number().nullish().describe('Duration in seconds'),
   "reps": zod.number().nullish(),
   "sets": zod.number().nullish(),
@@ -514,7 +514,7 @@ export const UpdateSequenceResponse = zod.object({
   "exercises": zod.array(zod.object({
   "id": zod.string().optional(),
   "name": zod.string(),
-  "phase": zod.enum(['warmup', 'main', 'cooldown']),
+  "phase": zod.enum(['warmup', 'main', 'cooldown']).optional().describe('레거시 필드 — 이전에는 준비\/본\/마무리 운동 단계 구분에 쓰였으나 현재는 운동 순서(order)만 사용합니다'),
   "duration": zod.number().nullish().describe('Duration in seconds'),
   "reps": zod.number().nullish(),
   "sets": zod.number().nullish(),

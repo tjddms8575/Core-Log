@@ -10,7 +10,8 @@ import type { ExercisePhase } from './exercisePhase';
 export interface Exercise {
   id?: string;
   name: string;
-  phase: ExercisePhase;
+  /** 레거시 필드 — 이전에는 준비/본/마무리 운동 단계 구분에 쓰였으나 현재는 운동 순서(order)만 사용합니다 */
+  phase?: ExercisePhase;
   /**
      * Duration in seconds
      * @nullable

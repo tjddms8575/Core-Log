@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * 레거시 필드 — 이전에는 준비/본/마무리 운동 단계 구분에 쓰였으나 현재는 운동 순서(order)만 사용합니다
+ */
 export type ExercisePhase = typeof ExercisePhase[keyof typeof ExercisePhase];
 
 

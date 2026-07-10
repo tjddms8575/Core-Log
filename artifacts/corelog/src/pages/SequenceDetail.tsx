@@ -196,12 +196,13 @@ function SpringInfo({
 // ─── Sortable Exercise Item ───────────────────────────────────────────────────
 interface SortableExerciseItemProps {
   exercise: any;
+  order: number;
   category: SequenceCategory;
   onUpdate: (id: string, field: string, value: any) => void;
   onRemove: (id: string) => void;
 }
 
-function SortableExerciseItem({ exercise, category, onUpdate, onRemove }: SortableExerciseItemProps) {
+function SortableExerciseItem({ exercise, order, category, onUpdate, onRemove }: SortableExerciseItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: exercise.id || exercise.name,
   });
@@ -226,9 +227,12 @@ function SortableExerciseItem({ exercise, category, onUpdate, onRemove }: Sortab
       <div
         {...attributes}
         {...listeners}
-        className="mt-2.5 text-muted-foreground/50 hover:text-foreground cursor-grab active:cursor-grabbing"
+        className="mt-1.5 flex flex-col items-center gap-1 text-muted-foreground/50 hover:text-foreground cursor-grab active:cursor-grabbing shrink-0"
       >
         <GripVertical className="w-5 h-5" />
+        <span className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-semibold text-muted-foreground">
+          {order}
+        </span>
       </div>
       <div className="flex-1 space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -363,13 +367,12 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
     setExercises((items) => items.filter((ex) => ex.id !== id));
   };
 
-  const handleAddExercise = (phase: string) => {
+  const handleAddExercise = () => {
     setExercises([
       ...exercises,
       {
         id: `new-${Date.now()}`,
         name: '',
-        phase,
         reps: null,
         sets: null,
         duration: null,
@@ -385,11 +388,10 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
     // Merge target muscles (dedupe) using functional update to avoid stale closure
     setTargetMuscles((prev) => Array.from(new Set([...prev, ...result.targetMuscles])));
 
-    // Convert AI exercises to sequence exercise format and append
-    const toExercise = (ex: any, phase: string) => ({
-      id: `ai-${phase}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    // Convert AI exercises to sequence exercise format and append, in order (warmup → main → cooldown)
+    const toExercise = (ex: any, group: string) => ({
+      id: `ai-${group}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: ex.name,
-      phase,
       reps: ex.reps ?? null,
       sets: ex.sets ?? null,
       duration: ex.duration ?? null,
@@ -420,19 +422,14 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
         smallEquipment: smallEquipment as any,
         contraindications,
         targetMuscles,
-      exercises: exercises.map((e, i) => ({ ...e, order: i })),
+        // 준비/본/마무리 구분 없이 운동 순서(order)만 사용 — 레거시 phase 필드는 저장 시 제거
+        exercises: exercises.map(({ phase: _phase, ...e }, i) => ({ ...e, order: i })),
       },
     });
   };
 
   if (isLoading) return <Shell><div className="p-8">로딩 중...</div></Shell>;
   if (!sequence) return <Shell><div className="p-8">시퀀스를 찾을 수 없습니다.</div></Shell>;
-
-  const phases = [
-    { id: 'warmup', label: '준비 운동 (Warm-up)' },
-    { id: 'main', label: '본 운동 (Main)' },
-    { id: 'cooldown', label: '마무리 (Cool-down)' },
-  ];
 
   return (
     <Shell>
@@ -578,51 +575,36 @@ export function SequenceDetail({ params }: { params: { id: string } }) {
               )}
             </div>
 
-            {/* Exercises DnD */}
+            {/* Exercises DnD — 준비/본/마무리 구분 없이 운동 순서대로 하나의 목록으로 표시 */}
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-              <div className="space-y-6">
-                {phases.map((phase) => {
-                  const phaseExercises = exercises.filter((e) => e.phase === phase.id);
-                  return (
-                    <div
-                      key={phase.id}
-                      className={`bg-card/50 rounded-xl border p-1 border-t-4 ${
-                        phase.id === 'warmup'
-                          ? 'border-t-chart-2'
-                          : phase.id === 'main'
-                          ? 'border-t-primary'
-                          : 'border-t-chart-4'
-                      }`}
-                    >
-                      <div className="px-5 py-4 flex items-center justify-between">
-                        <h3 className="font-bold text-lg">{phase.label}</h3>
-                        <Button variant="ghost" size="sm" onClick={() => handleAddExercise(phase.id)} className="gap-1.5">
-                          <Plus className="w-4 h-4" />
-                          운동 추가
-                        </Button>
+              <div className="bg-card/50 rounded-xl border p-1 border-t-4 border-t-primary">
+                <div className="px-5 py-4 flex items-center justify-between">
+                  <h3 className="font-bold text-lg">운동 순서</h3>
+                  <Button variant="ghost" size="sm" onClick={handleAddExercise} className="gap-1.5">
+                    <Plus className="w-4 h-4" />
+                    운동 추가
+                  </Button>
+                </div>
+                <div className="p-2 space-y-2">
+                  <SortableContext items={exercises.map((e) => e.id)} strategy={verticalListSortingStrategy}>
+                    {exercises.length > 0 ? (
+                      exercises.map((exercise, index) => (
+                        <SortableExerciseItem
+                          key={exercise.id}
+                          exercise={exercise}
+                          order={index + 1}
+                          category={category}
+                          onUpdate={handleUpdateExercise}
+                          onRemove={handleRemoveExercise}
+                        />
+                      ))
+                    ) : (
+                      <div className="py-8 text-center border-2 border-dashed rounded-lg text-muted-foreground text-sm bg-card">
+                        운동이 없습니다. 우측 상단의 추가 버튼을 눌러주세요.
                       </div>
-                      <div className="p-2 space-y-2">
-                        <SortableContext items={phaseExercises.map((e) => e.id)} strategy={verticalListSortingStrategy}>
-                          {phaseExercises.length > 0 ? (
-                            phaseExercises.map((exercise) => (
-                              <SortableExerciseItem
-                                key={exercise.id}
-                                exercise={exercise}
-                                category={category}
-                                onUpdate={handleUpdateExercise}
-                                onRemove={handleRemoveExercise}
-                              />
-                            ))
-                          ) : (
-                            <div className="py-8 text-center border-2 border-dashed rounded-lg text-muted-foreground text-sm bg-card">
-                              운동이 없습니다. 우측 상단의 추가 버튼을 눌러주세요.
-                            </div>
-                          )}
-                        </SortableContext>
-                      </div>
-                    </div>
-                  );
-                })}
+                    )}
+                  </SortableContext>
+                </div>
               </div>
             </DndContext>
           </div>

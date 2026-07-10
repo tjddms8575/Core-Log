@@ -1018,7 +1018,7 @@ components:
 
     Exercise:
       type: object
-      required: [name, phase]
+      required: [name]
       properties:
         id:
           type: string
@@ -1027,6 +1027,7 @@ components:
         phase:
           type: string
           enum: [warmup, main, cooldown]
+          description: "레거시 필드 — 이전에는 준비/본/마무리 운동 단계 구분에 쓰였으나 현재는 운동 순서(order)만 사용합니다"
         duration:
           type: ["integer", "null"]
           description: Duration in seconds
