@@ -673,6 +673,10 @@ export const ListSoapNotesResponseItem = zod.object({
   "assessment": zod.string().nullish().describe('Therapist\'s analysis'),
   "plan": zod.string().nullish().describe('Treatment plan'),
   "memo": zod.string().nullish().describe('자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸'),
+  "exercisesDone": zod.array(zod.object({
+  "equipment": zod.string().describe('운동 기구 구분 (예: 매트, 리포머, 캐딜락, 체어, 바렐)'),
+  "name": zod.string().describe('운동 이름')
+})).optional().describe('클래식 시퀀스(매트\/리포머\/캐딜락\/체어\/바렐)에서 실제로 진행한 운동 체크리스트'),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
 })
@@ -690,7 +694,11 @@ export const CreateSoapNoteBody = zod.object({
   "objective": zod.string().optional(),
   "assessment": zod.string().optional(),
   "plan": zod.string().optional(),
-  "memo": zod.string().nullish()
+  "memo": zod.string().nullish(),
+  "exercisesDone": zod.array(zod.object({
+  "equipment": zod.string().describe('운동 기구 구분 (예: 매트, 리포머, 캐딜락, 체어, 바렐)'),
+  "name": zod.string().describe('운동 이름')
+})).optional()
 })
 
 export const CreateSoapNoteResponse = zod.object({
@@ -704,6 +712,10 @@ export const CreateSoapNoteResponse = zod.object({
   "assessment": zod.string().nullish().describe('Therapist\'s analysis'),
   "plan": zod.string().nullish().describe('Treatment plan'),
   "memo": zod.string().nullish().describe('자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸'),
+  "exercisesDone": zod.array(zod.object({
+  "equipment": zod.string().describe('운동 기구 구분 (예: 매트, 리포머, 캐딜락, 체어, 바렐)'),
+  "name": zod.string().describe('운동 이름')
+})).optional().describe('클래식 시퀀스(매트\/리포머\/캐딜락\/체어\/바렐)에서 실제로 진행한 운동 체크리스트'),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
 })
@@ -727,6 +739,10 @@ export const GetSoapNoteResponse = zod.object({
   "assessment": zod.string().nullish().describe('Therapist\'s analysis'),
   "plan": zod.string().nullish().describe('Treatment plan'),
   "memo": zod.string().nullish().describe('자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸'),
+  "exercisesDone": zod.array(zod.object({
+  "equipment": zod.string().describe('운동 기구 구분 (예: 매트, 리포머, 캐딜락, 체어, 바렐)'),
+  "name": zod.string().describe('운동 이름')
+})).optional().describe('클래식 시퀀스(매트\/리포머\/캐딜락\/체어\/바렐)에서 실제로 진행한 운동 체크리스트'),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
 })
@@ -746,7 +762,11 @@ export const UpdateSoapNoteBody = zod.object({
   "objective": zod.string().optional(),
   "assessment": zod.string().optional(),
   "plan": zod.string().optional(),
-  "memo": zod.string().nullish()
+  "memo": zod.string().nullish(),
+  "exercisesDone": zod.array(zod.object({
+  "equipment": zod.string().describe('운동 기구 구분 (예: 매트, 리포머, 캐딜락, 체어, 바렐)'),
+  "name": zod.string().describe('운동 이름')
+})).optional()
 })
 
 export const UpdateSoapNoteResponse = zod.object({
@@ -760,6 +780,10 @@ export const UpdateSoapNoteResponse = zod.object({
   "assessment": zod.string().nullish().describe('Therapist\'s analysis'),
   "plan": zod.string().nullish().describe('Treatment plan'),
   "memo": zod.string().nullish().describe('자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸'),
+  "exercisesDone": zod.array(zod.object({
+  "equipment": zod.string().describe('운동 기구 구분 (예: 매트, 리포머, 캐딜락, 체어, 바렐)'),
+  "name": zod.string().describe('운동 이름')
+})).optional().describe('클래식 시퀀스(매트\/리포머\/캐딜락\/체어\/바렐)에서 실제로 진행한 운동 체크리스트'),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
 })

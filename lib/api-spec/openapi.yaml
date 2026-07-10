@@ -1284,10 +1284,26 @@ components:
         memo:
           type: ["string", "null"]
           description: 자유 형식 메모 — 강사가 평가나 회원 특이사항을 자유롭게 기록하는 칸
+        exercisesDone:
+          type: array
+          description: 클래식 시퀀스(매트/리포머/캐딜락/체어/바렐)에서 실제로 진행한 운동 체크리스트
+          items:
+            $ref: "#/components/schemas/SoapNoteExercise"
         createdAt:
           type: string
         updatedAt:
           type: string
+
+    SoapNoteExercise:
+      type: object
+      required: [equipment, name]
+      properties:
+        equipment:
+          type: string
+          description: "운동 기구 구분 (예: 매트, 리포머, 캐딜락, 체어, 바렐)"
+        name:
+          type: string
+          description: 운동 이름
 
     SoapNoteInput:
       type: object
@@ -1309,6 +1325,10 @@ components:
           type: string
         memo:
           type: ["string", "null"]
+        exercisesDone:
+          type: array
+          items:
+            $ref: "#/components/schemas/SoapNoteExercise"
 
     SoapNoteUpdate:
       type: object
@@ -1327,6 +1347,10 @@ components:
           type: string
         memo:
           type: ["string", "null"]
+        exercisesDone:
+          type: array
+          items:
+            $ref: "#/components/schemas/SoapNoteExercise"
 
     BodyAssessment:
       type: object

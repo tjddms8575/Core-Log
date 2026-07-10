@@ -5,6 +5,7 @@
  * CoreLog - Pilates Instructor Management API
  * OpenAPI spec version: 0.1.0
  */
+import type { SoapNoteExercise } from './soapNoteExercise';
 
 export interface SoapNote {
   id: number;
@@ -42,6 +43,8 @@ export interface SoapNote {
      * @nullable
      */
   memo?: string | null;
+  /** 클래식 시퀀스(매트/리포머/캐딜락/체어/바렐)에서 실제로 진행한 운동 체크리스트 */
+  exercisesDone?: SoapNoteExercise[];
   createdAt: string;
   updatedAt?: string;
 }

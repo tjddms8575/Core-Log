@@ -5,6 +5,14 @@ import { eq } from "drizzle-orm";
 
 const router = Router();
 
+function sanitizeExercisesDone(input: unknown): { equipment: string; name: string }[] {
+  if (!Array.isArray(input)) return [];
+  return input.filter(
+    (ex): ex is { equipment: string; name: string } =>
+      !!ex && typeof ex === "object" && typeof (ex as any).equipment === "string" && typeof (ex as any).name === "string"
+  );
+}
+
 async function formatNote(n: typeof soapNotesTable.$inferSelect) {
   let memberName: string | null = null;
   if (n.memberId) {
@@ -22,6 +30,7 @@ async function formatNote(n: typeof soapNotesTable.$inferSelect) {
     assessment: n.assessment,
     plan: n.plan,
     memo: n.memo,
+    exercisesDone: (n.exercisesDone as unknown[]) ?? [],
     createdAt: n.createdAt.toISOString(),
     updatedAt: n.updatedAt.toISOString(),
   };
@@ -61,6 +70,7 @@ router.get("/soap-notes", async (req, res) => {
       assessment: n.assessment,
       plan: n.plan,
       memo: n.memo,
+      exercisesDone: (n.exercisesDone as unknown[]) ?? [],
       createdAt: n.createdAt.toISOString(),
       updatedAt: n.updatedAt.toISOString(),
     }))
@@ -69,7 +79,7 @@ router.get("/soap-notes", async (req, res) => {
 
 // Create SOAP note
 router.post("/soap-notes", async (req, res) => {
-  const { memberId, sessionDate, sessionTime, subjective, objective, assessment, plan, memo } = req.body;
+  const { memberId, sessionDate, sessionTime, subjective, objective, assessment, plan, memo, exercisesDone } = req.body;
   if (!memberId || !sessionDate) {
     res.status(400).json({ error: "memberId and sessionDate are required" });
     return;
@@ -85,6 +95,7 @@ router.post("/soap-notes", async (req, res) => {
       assessment: assessment ?? null,
       plan: plan ?? null,
       memo: typeof memo === "string" ? memo.trim() || null : memo ?? null,
+      exercisesDone: sanitizeExercisesDone(exercisesDone),
     })
     .returning();
   res.status(201).json(await formatNote(row));
@@ -104,7 +115,7 @@ router.get("/soap-notes/:id", async (req, res) => {
 // Update SOAP note
 router.patch("/soap-notes/:id", async (req, res) => {
   const id = parseInt(req.params.id);
-  const { sessionDate, sessionTime, subjective, objective, assessment, plan, memo } = req.body;
+  const { sessionDate, sessionTime, subjective, objective, assessment, plan, memo, exercisesDone } = req.body;
   const updates: Record<string, unknown> = { updatedAt: new Date() };
   if (sessionDate !== undefined) updates.sessionDate = sessionDate;
   if (sessionTime !== undefined) updates.sessionTime = typeof sessionTime === "string" ? sessionTime.trim() || null : sessionTime;
@@ -113,6 +124,7 @@ router.patch("/soap-notes/:id", async (req, res) => {
   if (assessment !== undefined) updates.assessment = assessment;
   if (plan !== undefined) updates.plan = plan;
   if (memo !== undefined) updates.memo = typeof memo === "string" ? memo.trim() || null : memo;
+  if (exercisesDone !== undefined) updates.exercisesDone = sanitizeExercisesDone(exercisesDone);
 
   const [row] = await db.update(soapNotesTable).set(updates).where(eq(soapNotesTable.id, id)).returning();
   if (!row) {

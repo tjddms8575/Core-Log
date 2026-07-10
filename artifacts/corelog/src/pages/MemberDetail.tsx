@@ -197,13 +197,47 @@ export function MemberDetail({ params }: { params: { id: string } }) {
                               수정
                             </Button>
                           </CardHeader>
-                          <CardContent className="p-5">
-                            <h4 className="text-sm font-bold text-foreground/80 mb-1.5">
-                              평가 및 회원 특이사항
-                            </h4>
-                            <p className="text-sm whitespace-pre-wrap">
-                              {note.memo || '-'}
-                            </p>
+                          <CardContent className="p-5 space-y-4">
+                            {note.exercisesDone && note.exercisesDone.length > 0 && (
+                              <div>
+                                <h4 className="text-sm font-bold text-foreground/80 mb-2">
+                                  진행한 운동
+                                </h4>
+                                <div className="space-y-2">
+                                  {Object.entries(
+                                    note.exercisesDone.reduce<Record<string, string[]>>((acc, ex) => {
+                                      (acc[ex.equipment] ??= []).push(ex.name);
+                                      return acc;
+                                    }, {})
+                                  ).map(([equipment, names]) => (
+                                    <div key={equipment} className="flex gap-2 items-start">
+                                      <Badge variant="outline" className="shrink-0 mt-0.5 font-medium">
+                                        {equipment}
+                                      </Badge>
+                                      <div className="flex flex-wrap gap-1.5">
+                                        {names.map((name) => (
+                                          <Badge
+                                            key={name}
+                                            variant="secondary"
+                                            className="text-xs font-normal bg-primary/10 text-primary"
+                                          >
+                                            {name}
+                                          </Badge>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                            <div>
+                              <h4 className="text-sm font-bold text-foreground/80 mb-1.5">
+                                평가 및 회원 특이사항
+                              </h4>
+                              <p className="text-sm whitespace-pre-wrap">
+                                {note.memo || '-'}
+                              </p>
+                            </div>
                           </CardContent>
                         </Card>
                       ))}

@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -12,6 +12,8 @@ export const soapNotesTable = pgTable("soap_notes", {
   assessment: text("assessment"),
   plan: text("plan"),
   memo: text("memo"), // 자유 형식 메모 — 강사가 평가/회원 특이사항을 자유롭게 기록
+  // 클래식 시퀀스(매트/리포머/캐딜락/체어/바렐)에서 실제로 진행한 운동 체크리스트
+  exercisesDone: jsonb("exercises_done").notNull().default([]),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

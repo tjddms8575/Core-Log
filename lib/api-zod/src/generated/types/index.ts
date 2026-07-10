@@ -55,6 +55,7 @@ export * from './sessionUpdate';
 export * from './sessionUpdateStatus';
 export * from './sessionUpdateType';
 export * from './soapNote';
+export * from './soapNoteExercise';
 export * from './soapNoteInput';
 export * from './soapNoteUpdate';
 export * from './workshop';

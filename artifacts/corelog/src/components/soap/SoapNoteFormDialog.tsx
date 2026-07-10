@@ -17,8 +17,14 @@ import {
 } from '@workspace/api-client-react';
 import type { SoapNote } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Dumbbell } from 'lucide-react';
 import { format } from 'date-fns';
+import {
+  CLASSIC_EQUIPMENT_LIST,
+  CLASSIC_EXERCISES,
+  type ClassicEquipment,
+  type SoapNoteExercise,
+} from '@/lib/classicExercises';
 
 interface SoapNoteFormDialogProps {
   open: boolean;
@@ -32,6 +38,7 @@ interface FormState {
   sessionDate: string;
   sessionTime: string;
   memo: string;
+  exercisesDone: SoapNoteExercise[];
 }
 
 const todayStr = () => format(new Date(), 'yyyy-MM-dd');
@@ -40,7 +47,89 @@ const EMPTY: FormState = {
   sessionDate: todayStr(),
   sessionTime: '',
   memo: '',
+  exercisesDone: [],
 };
+
+// ─── 클래식 운동 선택기: 매트/리포머/캐딜락/체어/바렐 탭 + 클릭으로 토글 ───────────
+function ClassicExercisePicker({
+  selected,
+  onChange,
+}: {
+  selected: SoapNoteExercise[];
+  onChange: (next: SoapNoteExercise[]) => void;
+}) {
+  const [activeEquipment, setActiveEquipment] = useState<ClassicEquipment>('매트');
+
+  const isSelected = (equipment: string, name: string) =>
+    selected.some((ex) => ex.equipment === equipment && ex.name === name);
+
+  const toggle = (equipment: ClassicEquipment, name: string) => {
+    if (isSelected(equipment, name)) {
+      onChange(selected.filter((ex) => !(ex.equipment === equipment && ex.name === name)));
+    } else {
+      onChange([...selected, { equipment, name }]);
+    }
+  };
+
+  const countFor = (equipment: ClassicEquipment) =>
+    selected.filter((ex) => ex.equipment === equipment).length;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-1.5 flex-wrap">
+        {CLASSIC_EQUIPMENT_LIST.map((eq) => {
+          const count = countFor(eq);
+          return (
+            <button
+              key={eq}
+              type="button"
+              onClick={() => setActiveEquipment(eq)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all
+                ${activeEquipment === eq
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'border-border text-muted-foreground hover:border-primary/40'
+                }`}
+            >
+              {eq}
+              {count > 0 && (
+                <span
+                  className={`inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[10px]
+                    ${activeEquipment === eq ? 'bg-primary-foreground/25 text-primary-foreground' : 'bg-primary/10 text-primary'}`}
+                >
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto p-3 bg-muted/30 rounded-lg border">
+        {CLASSIC_EXERCISES[activeEquipment].map((name) => {
+          const active = isSelected(activeEquipment, name);
+          return (
+            <button
+              key={name}
+              type="button"
+              onClick={() => toggle(activeEquipment, name)}
+              className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition-all text-left
+                ${active
+                  ? 'bg-primary/10 border-primary/50 text-primary'
+                  : 'bg-background border-border text-muted-foreground hover:border-primary/30 hover:text-foreground'
+                }`}
+            >
+              {name}
+            </button>
+          );
+        })}
+      </div>
+
+      {selected.length > 0 && (
+        <p className="text-xs text-muted-foreground">총 {selected.length}개 운동 선택됨</p>
+      )}
+    </div>
+  );
+}
 
 export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapNoteFormDialogProps) {
   const isEdit = !!note;
@@ -59,6 +148,7 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
           sessionDate: note.sessionDate?.slice(0, 10) ?? todayStr(),
           sessionTime: note.sessionTime ?? '',
           memo: note.memo ?? '',
+          exercisesDone: note.exercisesDone ?? [],
         });
       } else {
         setForm({ ...EMPTY, sessionDate: todayStr() });
@@ -80,6 +170,7 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
       sessionDate: form.sessionDate,
       sessionTime: form.sessionTime.trim() || (isEdit ? null : undefined),
       memo: form.memo.trim() || (isEdit ? null : undefined),
+      exercisesDone: form.exercisesDone,
     };
 
     try {
@@ -127,6 +218,18 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
                   onChange={set('sessionTime')}
                 />
               </div>
+            </div>
+
+            {/* 클래식 운동 선택 — 매트/리포머/캐딜락/체어/바렐 운동을 클릭으로 체크 */}
+            <div className="space-y-1.5">
+              <Label className="flex items-center gap-1.5">
+                <Dumbbell className="w-3.5 h-3.5 text-muted-foreground" />
+                진행한 운동 (클래식)
+              </Label>
+              <ClassicExercisePicker
+                selected={form.exercisesDone}
+                onChange={(next) => setForm((prev) => ({ ...prev, exercisesDone: next }))}
+              />
             </div>
 
             {/* 자유 메모 — 강사마다 자유롭게 작성 */}

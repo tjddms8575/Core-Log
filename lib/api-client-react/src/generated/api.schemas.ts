@@ -383,6 +383,13 @@ export interface SequenceUpdate {
   exercises?: Exercise[];
 }
 
+export interface SoapNoteExercise {
+  /** 운동 기구 구분 (예: 매트, 리포머, 캐딜락, 체어, 바렐) */
+  equipment: string;
+  /** 운동 이름 */
+  name: string;
+}
+
 export interface SoapNote {
   id: number;
   memberId: number;
@@ -419,6 +426,8 @@ export interface SoapNote {
      * @nullable
      */
   memo?: string | null;
+  /** 클래식 시퀀스(매트/리포머/캐딜락/체어/바렐)에서 실제로 진행한 운동 체크리스트 */
+  exercisesDone?: SoapNoteExercise[];
   createdAt: string;
   updatedAt?: string;
 }
@@ -434,6 +443,7 @@ export interface SoapNoteInput {
   plan?: string;
   /** @nullable */
   memo?: string | null;
+  exercisesDone?: SoapNoteExercise[];
 }
 
 export interface SoapNoteUpdate {
@@ -446,6 +456,7 @@ export interface SoapNoteUpdate {
   plan?: string;
   /** @nullable */
   memo?: string | null;
+  exercisesDone?: SoapNoteExercise[];
 }
 
 export interface BodyAssessment {
