@@ -196,3 +196,7 @@ export interface SoapNoteExercise {
   equipment: ClassicEquipment | string;
   name: string;
 }
+
+// 모던 필라테스는 고정된 표준 시퀀스가 없어 마스터 목록 대신 자유 입력으로 운동 이름을 기록합니다.
+// equipment 값을 '모던'으로 고정해 클래식 운동 기록과 구분합니다.
+export const MODERN_METHOD_LABEL = '모던' as const;

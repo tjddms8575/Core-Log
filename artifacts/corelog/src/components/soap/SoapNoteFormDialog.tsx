@@ -17,11 +17,12 @@ import {
 } from '@workspace/api-client-react';
 import type { SoapNote } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Loader2, Dumbbell } from 'lucide-react';
+import { Loader2, Dumbbell, X } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   CLASSIC_EQUIPMENT_LIST,
   CLASSIC_EXERCISES,
+  MODERN_METHOD_LABEL,
   type ClassicEquipment,
   type SoapNoteExercise,
 } from '@/lib/classicExercises';
@@ -131,11 +132,79 @@ function ClassicExercisePicker({
   );
 }
 
+// ─── 모던 운동 입력: 고정 목록이 없어 자유 입력으로 이름을 태그처럼 추가/삭제 ───────
+function ModernExerciseInput({
+  selected,
+  onChange,
+}: {
+  selected: SoapNoteExercise[];
+  onChange: (next: SoapNoteExercise[]) => void;
+}) {
+  const [draft, setDraft] = useState('');
+
+  const addExercise = () => {
+    const name = draft.trim();
+    if (!name) return;
+    if (selected.some((ex) => ex.name === name)) {
+      setDraft('');
+      return;
+    }
+    onChange([...selected, { equipment: MODERN_METHOD_LABEL, name }]);
+    setDraft('');
+  };
+
+  const remove = (name: string) => {
+    onChange(selected.filter((ex) => ex.name !== name));
+  };
+
+  return (
+    <div className="space-y-2">
+      <Input
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            addExercise();
+          }
+        }}
+        onBlur={addExercise}
+        placeholder="운동 이름을 입력 후 Enter (예: 스쿼트, 런지, 힙 힌지...)"
+        className="h-9"
+      />
+      {selected.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 p-3 bg-muted/30 rounded-lg border">
+          {selected.map((ex) => (
+            <span
+              key={ex.name}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium bg-primary/10 border border-primary/50 text-primary"
+            >
+              {ex.name}
+              <button
+                type="button"
+                onClick={() => remove(ex.name)}
+                className="hover:text-destructive"
+                aria-label={`${ex.name} 삭제`}
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      {selected.length > 0 && (
+        <p className="text-xs text-muted-foreground">총 {selected.length}개 운동 기록됨</p>
+      )}
+    </div>
+  );
+}
+
 export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapNoteFormDialogProps) {
   const isEdit = !!note;
   const queryClient = useQueryClient();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [error, setError] = useState('');
+  const [method, setMethod] = useState<'classic' | 'modern'>('classic');
 
   const createMutation = useCreateSoapNote();
   const updateMutation = useUpdateSoapNote();
@@ -144,14 +213,20 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
   useEffect(() => {
     if (open) {
       if (note) {
+        const exercisesDone = note.exercisesDone ?? [];
         setForm({
           sessionDate: note.sessionDate?.slice(0, 10) ?? todayStr(),
           sessionTime: note.sessionTime ?? '',
           memo: note.memo ?? '',
-          exercisesDone: note.exercisesDone ?? [],
+          exercisesDone,
         });
+        // 기존 기록이 모던 운동으로만 이루어져 있으면 모던 탭을 기본으로 보여줌
+        const hasModern = exercisesDone.some((ex) => ex.equipment === MODERN_METHOD_LABEL);
+        const hasClassic = exercisesDone.some((ex) => ex.equipment !== MODERN_METHOD_LABEL);
+        setMethod(hasModern && !hasClassic ? 'modern' : 'classic');
       } else {
         setForm({ ...EMPTY, sessionDate: todayStr() });
+        setMethod('classic');
       }
       setError('');
     }
@@ -220,16 +295,55 @@ export function SoapNoteFormDialog({ open, onOpenChange, memberId, note }: SoapN
               </div>
             </div>
 
-            {/* 클래식 운동 선택 — 매트/리포머/캐딜락/체어/바렐 운동을 클릭으로 체크 */}
+            {/* 진행한 운동 — 클래식은 표준 목록에서 클릭으로 선택, 모던은 자유 입력으로 이름 기록 */}
             <div className="space-y-1.5">
-              <Label className="flex items-center gap-1.5">
-                <Dumbbell className="w-3.5 h-3.5 text-muted-foreground" />
-                진행한 운동 (클래식)
-              </Label>
-              <ClassicExercisePicker
-                selected={form.exercisesDone}
-                onChange={(next) => setForm((prev) => ({ ...prev, exercisesDone: next }))}
-              />
+              <div className="flex items-center justify-between">
+                <Label className="flex items-center gap-1.5">
+                  <Dumbbell className="w-3.5 h-3.5 text-muted-foreground" />
+                  진행한 운동
+                </Label>
+                <div className="flex gap-1 p-0.5 bg-muted rounded-lg">
+                  {(['classic', 'modern'] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setMethod(m)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+                        method === m ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground'
+                      }`}
+                    >
+                      {m === 'classic' ? '클래식' : '모던'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {method === 'classic' ? (
+                <ClassicExercisePicker
+                  selected={form.exercisesDone.filter((ex) => ex.equipment !== MODERN_METHOD_LABEL)}
+                  onChange={(nextClassic) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      exercisesDone: [
+                        ...prev.exercisesDone.filter((ex) => ex.equipment === MODERN_METHOD_LABEL),
+                        ...nextClassic,
+                      ],
+                    }))
+                  }
+                />
+              ) : (
+                <ModernExerciseInput
+                  selected={form.exercisesDone.filter((ex) => ex.equipment === MODERN_METHOD_LABEL)}
+                  onChange={(nextModern) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      exercisesDone: [
+                        ...prev.exercisesDone.filter((ex) => ex.equipment !== MODERN_METHOD_LABEL),
+                        ...nextModern,
+                      ],
+                    }))
+                  }
+                />
+              )}
             </div>
 
             {/* 자유 메모 — 강사마다 자유롭게 작성 */}
